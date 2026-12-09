@@ -1,0 +1,230 @@
+---
+title: "Lifting the Mood: What Can a National Survey Tell Us?"
+subtitle: "Physical Activity and Depressive Symptoms Among U.S. Adults (NHANES 2017–2018)"
+author: "Mikayla Stelling"
+date: "December 2026"
+format: pdf
+bibliography: finalreferences.bib
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(haven)
+library(here)
+here::i_am("story/final-data-story.qmd")
+```
+
+```{r}
+#| label: download-data
+# Downloads the NHANES 2017-2018 files from the CDC (skips if already downloaded)
+dir.create(here("data"), showWarnings = FALSE)
+url <- "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/"
+
+if (!file.exists(here("data", "DEMO_J.xpt"))) download.file(paste0(url, "DEMO_J.xpt"), here("data", "DEMO_J.xpt"), mode = "wb")
+if (!file.exists(here("data", "DPQ_J.xpt")))  download.file(paste0(url, "DPQ_J.xpt"),  here("data", "DPQ_J.xpt"),  mode = "wb")
+if (!file.exists(here("data", "PAQ_J.xpt")))  download.file(paste0(url, "PAQ_J.xpt"),  here("data", "PAQ_J.xpt"),  mode = "wb")
+
+demo_raw <- read_xpt(here("data", "DEMO_J.xpt"))   # demographics
+dpq_raw  <- read_xpt(here("data", "DPQ_J.xpt"))    # depression (PHQ-9)
+paq_raw  <- read_xpt(here("data", "PAQ_J.xpt"))    # physical activity
+```
+
+```{r}
+#| label: clean-phq9
+# The 9 PHQ-9 questions. Each is scored 0-3.
+items <- c("DPQ010", "DPQ020", "DPQ030", "DPQ040", "DPQ050",
+           "DPQ060", "DPQ070", "DPQ080", "DPQ090")
+
+dpq <- dpq_raw |>
+  # 7 = "refused" and 9 = "don't know" are not real scores -> NA
+  mutate(across(all_of(items), ~ ifelse(.x > 3, NA, .x)))
+
+# Total score (0-27). NA if ANY question is missing.
+dpq$phq9 <- rowSums(dpq[items])
+dpq <- select(dpq, SEQN, phq9)
+```
+
+```{r}
+#| label: clean-mvpa
+paq <- paq_raw |>
+  mutate(
+    # Days must be 1-7. 77/99 = refused/don't know -> NA
+    across(c(PAQ610, PAQ625, PAQ640, PAQ655, PAQ670), ~ ifelse(.x > 7, NA, .x)),
+    # Minutes: 7777/9999 = refused/don't know -> NA
+    across(c(PAD615, PAD630, PAD645, PAD660, PAD675), ~ ifelse(.x > 7000, NA, .x)),
+
+    # Weekly minutes = days x minutes per day.
+    # SKIP PATTERN: "no" (2) means they were never asked days/minutes -> 0 minutes
+    vig_work  = case_when(PAQ605 == 2 ~ 0, PAQ605 == 1 ~ PAQ610 * PAD615),
+    mod_work  = case_when(PAQ620 == 2 ~ 0, PAQ620 == 1 ~ PAQ625 * PAD630),
+    walk_bike = case_when(PAQ635 == 2 ~ 0, PAQ635 == 1 ~ PAQ640 * PAD645),
+    vig_rec   = case_when(PAQ650 == 2 ~ 0, PAQ650 == 1 ~ PAQ655 * PAD660),
+    mod_rec   = case_when(PAQ665 == 2 ~ 0, PAQ665 == 1 ~ PAQ670 * PAD675),
+
+    mvpa_min = vig_work + mod_work + walk_bike + vig_rec + mod_rec
+  ) |>
+  select(SEQN, vig_work, mod_work, walk_bike, vig_rec, mod_rec, mvpa_min)
+```
+
+```{r}
+#| label: merge
+demo <- demo_raw |>
+  select(SEQN, age = RIDAGEYR, sex = RIAGENDR, income = INDFMPIR,
+         weight = WTMEC2YR, psu = SDMVPSU, strata = SDMVSTRA) |>
+  mutate(sex = ifelse(sex == 1, "Male", "Female"))
+
+nhanes <- demo |>
+  filter(age >= 18) |>                       # adults only
+  left_join(dpq, by = "SEQN") |>
+  left_join(paq, by = "SEQN") |>
+  mutate(
+    group = case_when(mvpa_min == 0   ~ "None",
+                      mvpa_min <= 100 ~ "1-100",
+                      mvpa_min < 150  ~ "101-149",
+                      mvpa_min >= 150 ~ "150+"),
+    group = factor(group, levels = c("None", "1-100", "101-149", "150+")),
+    phq_cat = case_when(phq9 == 0  ~ "0",
+                        phq9 <= 4  ~ "1-4",
+                        phq9 <= 9  ~ "5-9",
+                        phq9 >= 10 ~ "10+"),
+    phq_cat = factor(phq_cat, levels = c("0", "1-4", "5-9", "10+"))
+  )
+
+# Remove impossible activity values: 6720 = 16 hours/day x 60 min x 7 days
+n_extreme <- sum(nhanes$mvpa_min > 6720, na.rm = TRUE)
+nhanes <- filter(nhanes, is.na(mvpa_min) | mvpa_min <= 6720)
+```
+
+```{r}
+#| label: tests
+# The document will not render if any of these checks fail.
+stopifnot(all(nhanes$phq9 >= 0 & nhanes$phq9 <= 27, na.rm = TRUE))        # 1. scores 0-27
+stopifnot(all(nhanes$mvpa_min >= 0 & nhanes$mvpa_min <= 6720, na.rm = TRUE)) # 2. minutes 0-6720
+said_no <- filter(paq_raw, PAQ605 == 2, PAQ620 == 2, PAQ635 == 2,
+                  PAQ650 == 2, PAQ665 == 2)
+stopifnot(all(paq$mvpa_min[paq$SEQN %in% said_no$SEQN] == 0))              # 3. "no" = 0 minutes
+stopifnot(!any(duplicated(nhanes$SEQN)))                                    # 4. no duplicates
+```
+
+```{r}
+#| label: key-numbers
+pct_zero  <- round(100 * mean(nhanes$phq9 == 0,  na.rm = TRUE))
+pct_10    <- round(100 * mean(nhanes$phq9 >= 10, na.rm = TRUE))
+pct_noact <- round(100 * mean(nhanes$mvpa_min == 0, na.rm = TRUE))
+n_adults  <- sum(!is.na(nhanes$phq9))
+```
+
+## Why this matters
+
+Depression is one of the most prevalent mental health conditions worldwide, with potentially significant effects on daily functioning and well-being. Previous research indicates that exercise, and resistance training in particular, can effectively reduce depressive symptoms [@exercise_depression]. However, the message of "just exercise" is overstated, as it neglects whether individuals with depression can maintain a program long enough to benefit. Thus, an important question is how adherence to exercise can be supported among individuals with elevated depressive symptoms.
+
+Adherence, often defined as the "extent to which a person's behaviour coincides with medical or health advice" [@who2003], is rarely measured in this research, and it is often undermined by the very symptoms exercise aims to treat. Depressive symptoms can include low mood, anhedonia (a loss of interest or pleasure), guilt, low energy, trouble concentrating, appetite and sleep disturbances, or suicidal thoughts. These are the same symptoms captured by the Patient Health Questionnaire-9 (PHQ-9) [@kroenke2001], the measure of depressive symptoms used in this data story.
+
+The 2021 Global Burden of Disease study estimates that around 332 million people are living with depression, and this number is only increasing [@gbd2021]. According to Statistics Canada, the lifetime prevalence of major depressive episodes rose from 11.3% to 14% between 2012 and 2022, and 36.6% of Canadians feel their mental health care needs (medication, information or counselling) are completely unmet [@statcan]. Since exercise has emerged as a promising option for managing depressive symptoms, it's critical to address the ways in which we support individuals to stick with it.
+
+## The question
+
+Before we can ask how to help people stick with it, though, we need to understand how much activity people are actually doing, and whether that lines up with how they feel. Weekly moderate-to-vigorous physical activity (MVPA) captures what people actually manage to do in everyday life, not just what they were advised to do. This data story therefore asks:
+
+> **Among U.S. adults, is more weekly MVPA associated with lower depressive symptoms (PHQ-9 score)?**
+
+Because this is an association, it cannot tell us whether activity lowers symptoms or whether symptoms make activity harder. As noted above, both are likely part of the same story.
+
+## The data
+
+To answer this, I used data from the [National Health and Nutrition Examination Survey (NHANES)](https://wwwn.cdc.gov/nchs/nhanes/), a national survey run by the CDC [@nhanes]. I looked at `r n_adults` adults who answered questions about their mood and their physical activity. PHQ-9 scores range from 0 to 27, and a score of 10 or more suggests moderate depression or worse.
+
+## Most people reported few or no symptoms
+
+```{r}
+#| label: fig-phq9
+#| fig-cap: "Distribution of PHQ-9 depression scores"
+ggplot(nhanes, aes(x = phq9)) +
+  geom_histogram(binwidth = 1, fill = "steelblue", color = "white") +
+  labs(x = "PHQ-9 score", y = "Number of people")
+ggsave(here("output", "figures", "fig1_phq9.png"))
+```
+
+About `r pct_zero`% of adults scored 0, meaning they reported no depression symptoms at all, and `r pct_10`% scored 10 or more. I kept the zeros in the data because they seem like real answers.
+
+## How active are Americans?
+
+```{r}
+#| label: fig-mvpa
+#| fig-cap: "Weekly activity minutes among people with any activity (log scale)"
+ggplot(filter(nhanes, mvpa_min > 0), aes(x = mvpa_min)) +
+  geom_histogram(bins = 40, fill = "turquoise", color = "white") +
+  scale_x_log10() +
+  labs(x = "Weekly activity minutes (log scale)", y = "Number of people")
+ggsave(here("output", "figures", "fig2_mvpa.png"))
+```
+
+About `r pct_noact`% of adults reported no moderate or vigorous activity at all.
+
+## Activity and depression
+
+```{r}
+#| label: fig-activity-depression
+#| fig-cap: "Average PHQ-9 score by weekly activity minutes. Bars show 95% confidence intervals."
+activity_bins <- nhanes |>
+  filter(!is.na(phq9), !is.na(mvpa_min)) |>
+  mutate(minutes = cut(mvpa_min,
+                       breaks = c(-1, 0, 60, 150, 300, 600, 1200, 6720),
+                       labels = c("0", "1-60", "61-150", "151-300",
+                                  "301-600", "601-1200", "1200+"))) |>
+  group_by(minutes) |>
+  summarise(people    = n(),
+            mean_phq9 = mean(phq9),
+            se        = sd(phq9) / sqrt(n()))
+
+ggplot(activity_bins, aes(x = minutes, y = mean_phq9)) +
+  geom_line(aes(group = 1), color = "steelblue", linewidth = 1) +
+  geom_point(size = 3, color = "steelblue") +
+  geom_errorbar(aes(ymin = mean_phq9 - 1.96 * se,
+                    ymax = mean_phq9 + 1.96 * se),
+                width = 0.2, color = "steelblue") +
+  theme_minimal(base_size = 13) +
+  labs(x = "Weekly activity minutes", y = "Average PHQ-9 score")
+ggsave(here("output", "figures", "fig3_activity_depression.png"))
+```
+
+\[Describe what the graph shows in plain words.\]
+
+```{r}
+#| label: fig-zeros
+#| fig-cap: "Percent of people scoring 0 on the PHQ-9, by weekly activity group"
+zeros <- nhanes |>
+  filter(!is.na(group), !is.na(phq9)) |>
+  group_by(group) |>
+  summarise(pct_zero = 100 * mean(phq9 == 0))
+
+ggplot(zeros, aes(x = group, y = pct_zero)) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Weekly activity minutes", y = "% scoring 0 on PHQ-9")
+ggsave(here("output", "figures", "fig4_zeros.png"))
+```
+
+People who are more active are slightly more likely to score 0 than people with no activity.
+
+## What "physical activity" really means
+
+Physical activity sounds like exercise, but in NHANES it also includes physical work, like construction. "Walking or biking" only counts getting from place to place, not exercise. This may explain why depression scores go slightly back up for people with the most activity.
+
+## A note on the data
+
+NHANES records answers like "refused" and "don't know" as numbers such as 7, 9, 77, 99, 7777, and 9999. I changed these to missing values; otherwise some depression scores would have been higher than the maximum of 27. I also removed `r n_extreme` people who reported more than 16 hours of activity a day, since that is not realistic.
+
+This is a snapshot in time, so it shows an association, not cause and effect. Survey weights are not used, so results describe this sample, not all U.S. adults.
+
+## \[Conclusion\]
+
+\[What should the reader take away?\]
+
+All data analysis was done in R using the tidyverse [@tidyverse], haven [@haven], and here [@here] packages.
+
+## References
