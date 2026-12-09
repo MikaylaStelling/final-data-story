@@ -20,9 +20,9 @@ final-data-story/
 ├── scripts/     ← R code
 ├── output/      ← saved graphs
 └── story/
-    ├── final_data_story.qmd   ← the data story code and text
-    ├── final_data_story.pdf   ← the rendered story
-    └── references.bib         ← bibliography
+    ├── final-data-story.qmd   ← the data story code and text
+    ├── final-data-story.pdf   ← the rendered story
+    └── finalreferences.bib         ← bibliography
 ```
 
 ## How to reproduce
@@ -35,7 +35,7 @@ final-data-story/
 
 - **Source:** NHANES 2017–2018, from the CDC (<https://wwwn.cdc.gov/nchs/nhanes/>)
 - **Files used:** DEMO_J (demographics), DPQ_J (depression), PAQ_J (physical activity)
-- **Downloaded:** December 4, 2026 using code in `final_data_story.qmd`
+- **Downloaded:** December 4, 2026 using code in `final-data-story.qmd`
 
 ## How I made the variables
 
