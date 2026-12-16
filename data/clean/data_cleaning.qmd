@@ -1,0 +1,139 @@
+---
+title: "data_cleaning"
+format: html
+---
+
+```{r}
+library(tidyverse)
+library(haven)
+```
+
+*Download the data*
+
+```{r}
+#| label: download-data
+# Downloads the NHANES 2017-2018 files from the CDC (skips if already downloaded)
+dir.create(here("data"), showWarnings = FALSE)
+url <- "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/"
+
+if (!file.exists(here("data", "DEMO_J.xpt"))) download.file(paste0(url, "DEMO_J.xpt"), here("data", "DEMO_J.xpt"), mode = "wb")
+if (!file.exists(here("data", "DPQ_J.xpt")))  download.file(paste0(url, "DPQ_J.xpt"),  here("data", "DPQ_J.xpt"),  mode = "wb")
+if (!file.exists(here("data", "PAQ_J.xpt")))  download.file(paste0(url, "PAQ_J.xpt"),  here("data", "PAQ_J.xpt"),  mode = "wb")
+
+demo_raw <- read_xpt(here("data", "DEMO_J.xpt"))   # demographics
+dpq_raw  <- read_xpt(here("data", "DPQ_J.xpt"))    # depression (PHQ-9)
+paq_raw  <- read_xpt(here("data", "PAQ_J.xpt"))    # physical activity
+```
+
+*Clean the data (PHQ-9)*
+
+```{r}
+#| label: clean-phq9
+# The 9 PHQ-9 questions. Each is scored 0-3.
+items <- c("DPQ010", "DPQ020", "DPQ030", "DPQ040", "DPQ050",
+           "DPQ060", "DPQ070", "DPQ080", "DPQ090")
+
+dpq <- dpq_raw |>
+  # 7 = "refused" and 9 = "don't know" are not real scores -> NA
+  mutate(across(all_of(items), ~ ifelse(.x > 3, NA, .x)))
+
+# Total score (0-27). NA if ANY question is missing.
+dpq$phq9 <- rowSums(dpq[items])
+dpq <- select(dpq, SEQN, phq9)
+```
+
+*Clean the data (MVPA = moderate to vigorous physical activity minutes)*
+
+```{r}
+#| label: clean-mvpa
+paq <- paq_raw |>
+  mutate(
+    # Days must be 1-7. 77/99 = refused/don't know -> NA
+    across(c(PAQ610, PAQ625, PAQ640, PAQ655, PAQ670), ~ ifelse(.x > 7, NA, .x)),
+    # Minutes: 7777/9999 = refused/don't know -> NA
+    across(c(PAD615, PAD630, PAD645, PAD660, PAD675), ~ ifelse(.x > 7000, NA, .x)),
+    
+    # Weekly minutes = days x minutes per day.
+    # SKIP PATTERN: "no" (2) means they were never asked days/minutes -> 0 minutes
+    vig_work  = case_when(PAQ605 == 2 ~ 0, PAQ605 == 1 ~ PAQ610 * PAD615),
+    mod_work  = case_when(PAQ620 == 2 ~ 0, PAQ620 == 1 ~ PAQ625 * PAD630),
+    walk_bike = case_when(PAQ635 == 2 ~ 0, PAQ635 == 1 ~ PAQ640 * PAD645),
+    vig_rec   = case_when(PAQ650 == 2 ~ 0, PAQ650 == 1 ~ PAQ655 * PAD660),
+    mod_rec   = case_when(PAQ665 == 2 ~ 0, PAQ665 == 1 ~ PAQ670 * PAD675),
+    
+    mvpa_min = vig_work + mod_work + walk_bike + vig_rec + mod_rec
+  ) |>
+  select(SEQN, vig_work, mod_work, walk_bike, vig_rec, mod_rec, mvpa_min)
+```
+
+*Clean the demographics, merge, and make the groups. There is a group which keeps a score of 0 as its own category (handling the zeros).*
+
+```{r}
+#| label: merge
+demo <- demo_raw |>
+  select(SEQN, age = RIDAGEYR, sex = RIAGENDR, income = INDFMPIR,
+         weight = WTMEC2YR, psu = SDMVPSU, strata = SDMVSTRA) |>
+  mutate(sex = ifelse(sex == 1, "Male", "Female"))
+
+nhanes <- demo |>
+  filter(age >= 18) |>
+  left_join(dpq, by = "SEQN") |>
+  left_join(paq, by = "SEQN") |>
+  mutate(
+    group = case_when(mvpa_min == 0   ~ "None",
+                      mvpa_min <= 100 ~ "1-100",
+                      mvpa_min < 150  ~ "101-149",
+                      mvpa_min >= 150 ~ "150+"),
+    group = factor(group, levels = c("None", "1-100", "101-149", "150+")),
+    # PHQ-9 severity categories, with 0 kept separate
+    phq_cat = case_when(phq9 == 0  ~ "0",
+                        phq9 <= 4  ~ "1-4",
+                        phq9 <= 9  ~ "5-9",
+                        phq9 >= 10 ~ "10+"),
+    phq_cat = factor(phq_cat, levels = c("0", "1-4", "5-9", "10+"))
+  )
+```
+
+*Remove impossible activity values*
+
+```{r}
+nhanes |> arrange(desc(mvpa_min)) |>
+  select(SEQN, vig_work, mod_work, walk_bike, vig_rec, mod_rec, mvpa_min) |>
+  head(10)
+
+# 6720 = 16 hours/day x 60 min x 7 days
+n_extreme <- sum(nhanes$mvpa_min > 6720, na.rm = TRUE)
+nhanes <- filter(nhanes, is.na(mvpa_min) | mvpa_min <= 6720)
+
+# n_extreme = people who reported more than 16 hours of activity a day
+```
+
+**TESTS**
+
+1\. Depression scores are 0-27
+
+```{r}
+stopifnot(all(nhanes$phq9 >= 0 & nhanes$phq9 <= 27, na.rm = TRUE))
+```
+
+2.  Activity minutes are 0-6720 (no 9999 codes left)
+
+```{r}
+stopifnot(all(nhanes$mvpa_min >= 0 & nhanes$mvpa_min <= 6720, na.rm = TRUE))
+```
+
+3.  People who said "no" to all activities have 0 minutes, not NA
+
+```{r}
+said_no <- filter(paq_raw, PAQ605 == 2, PAQ620 == 2, PAQ635 == 2,
+                  PAQ650 == 2, PAQ665 == 2)
+stopifnot(all(paq$mvpa_min[paq$SEQN %in% said_no$SEQN] == 0))
+```
+
+4.  No person appears twice
+
+```{r}
+stopifnot(!any(duplicated(nhanes$SEQN)))
+```
+
+ALL FOUR TESTS PASSED, SINCE THE DOCUMENT RENDERED
