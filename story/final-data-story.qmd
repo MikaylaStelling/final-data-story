@@ -3,7 +3,11 @@ title: "Lifting the Mood: What Can a National Survey Tell Us?"
 subtitle: "Physical Activity and Depressive Symptoms Among U.S. Adults (NHANES 2017–2018)"
 author: "Mikayla Stelling"
 date: "December 2026"
-format: pdf
+format:
+  pdf:
+    colorlinks: true
+    linkcolor: blue
+    urlcolor: blue
 bibliography: finalreferences.bib
 execute:
   echo: false
@@ -11,12 +15,35 @@ execute:
   message: false
 ---
 
+## Table of Contents
+
+- [Why does this topic matter?](#why)
+- [The question](#question)
+- [The data](#data)
+- [The graphs](#graphs)
+- [Important notes](#notes)
+- [Conclusion](#conclusion)
+
 ```{r}
 #| label: setup
-library(tidyverse)
-library(haven)
-library(here)
+#| echo: true
+
+library(tidyverse)  # cleaning and graphs
+library(haven)      # reading NHANES files
+library(here)       # file paths
+library(survey)     # survey weights
+library(scales)     # percent labels
+
 here::i_am("story/final-data-story.qmd")
+
+# Colours 
+navy_dark  <- "#0b2a5b"
+royal      <- "#2148c0"
+blue_mid   <- "#5c86cc"
+blue_sky   <- "#7fa8e0"
+blue_light <- "#b9cff0"
+blue_pale  <- "#eaf1fb"
+
 ```
 
 ```{r}
@@ -119,15 +146,50 @@ pct_noact <- round(100 * mean(nhanes$mvpa_min == 0, na.rm = TRUE))
 n_adults  <- sum(!is.na(nhanes$phq9))
 ```
 
-## Why this matters
+```{r}
+# ---- Colour palette ----
+navy_dark  <- "#0b2a5b"   # deep navy
+royal      <- "#2148c0"   # royal blue
+blue_mid   <- "#5c86cc"   # medium blue
+blue_sky   <- "#7fa8e0"   # sky blue
+blue_light <- "#b9cff0"   # light blue
+blue_pale  <- "#eaf1fb"   # very pale
 
-Depression is one of the most prevalent mental health conditions worldwide, with potentially significant effects on daily functioning and well-being. Previous research indicates that exercise, and resistance training in particular, can effectively reduce depressive symptoms [@exercise_depression]. However, the message of "just exercise" is overstated, as it neglects whether individuals with depression can maintain a program long enough to benefit. Thus, an important question is how adherence to exercise can be supported among individuals with elevated depressive symptoms.
+navy  <- royal        
+light <- blue_light
+```
+
+## Why does this topic matter? {#why}
+
+Depression is one of the most prevalent mental health conditions worldwide, with potentially significant effects on daily functioning and well-being. Previous research indicates that exercise, and resistance training in particular, can effectively reduce depressive symptoms [@exercise_depression]. However, the message of "just exercise" is overstated, as it neglects whether individuals with depression can maintain a program long enough to benefit. Thus, an important consideration is how adherence to exercise can be supported among individuals with elevated depressive symptoms.
 
 Adherence, often defined as the "extent to which a person's behaviour coincides with medical or health advice" [@who2003], is rarely measured in this research, and it is often undermined by the very symptoms exercise aims to treat. Depressive symptoms can include low mood, anhedonia (a loss of interest or pleasure), guilt, low energy, trouble concentrating, appetite and sleep disturbances, or suicidal thoughts. These are the same symptoms captured by the Patient Health Questionnaire-9 (PHQ-9) [@kroenke2001], the measure of depressive symptoms used in this data story.
 
-The 2021 Global Burden of Disease study estimates that around 332 million people are living with depression, and this number is only increasing [@gbd2021]. According to Statistics Canada, the lifetime prevalence of major depressive episodes rose from 11.3% to 14% between 2012 and 2022, and 36.6% of Canadians feel their mental health care needs (medication, information or counselling) are completely unmet [@statcan]. Since exercise has emerged as a promising option for managing depressive symptoms, it's critical to address the ways in which we support individuals to stick with it.
+Depression is one of the most common health conditions in the world. Researchers describe how common a condition is in two ways. **Prevalence** is the number of people who *have* the condition at a given point in time, whether it started last week or years ago. **Incidence** is the number of *new* cases that begin during a set period, usually one year. According to the 2021 Global Burden of Disease study, the prevalence of depression was about 332 million people worldwide, and its incidence was about 357 million new cases that year [@gbd2021]. Usually prevalence is bigger than incidence, because it includes everyone who already has the condition. Here it's the other way around. That's because many depressive episodes start and resolve within the same year.
 
-## The question
+```{r}
+#| label: fig-gbd
+#| fig-cap: "Worldwide prevalence and incidence of depressive disorders, 2021. Source: Global Burden of Disease 2021 (Rong et al. 2025)."
+
+gbd <- tibble(
+  measure  = c("Prevalence\n(people living with depression)",
+               "Incidence\n(new cases during 2021)"),
+  millions = c(332.41, 357.44)
+)
+
+ggplot(gbd, aes(x = measure, y = millions)) +
+  geom_col(fill = c("#1f3b57", "#7fa7c9"), width = 0.45) +
+  geom_text(aes(label = paste0(round(millions), " million")),
+            vjust = -0.5, size = 4.5) +
+  scale_y_continuous(limits = c(0, 400), expand = c(0, 0)) +
+  labs(x = NULL, y = "Millions of people") +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.major.x = element_blank())
+```
+
+According to Statistics Canada, the lifetime prevalence of major depressive episodes rose from 11.3% to 14% between 2012 and 2022, and 36.6% of Canadians feel their mental health care needs (medication, information or counselling) are completely unmet [@statcan]. Exercise can ease depression, but advice only helps if people follow it. This story looks at what adults actually do in an ordinary week, and whether that is linked to how they feel.
+
+## The question {#question}
 
 Before we can ask how to help people stick with it, though, we need to understand how much activity people are actually doing, and whether that lines up with how they feel. Weekly moderate-to-vigorous physical activity (MVPA) captures what people actually manage to do in everyday life, not just what they were advised to do. This data story therefore asks:
 
@@ -135,11 +197,15 @@ Before we can ask how to help people stick with it, though, we need to understan
 
 Because this is an association, it cannot tell us whether activity lowers symptoms or whether symptoms make activity harder. As noted above, both are likely part of the same story.
 
-## The data
+## The data {#data}
 
-To answer this, I used data from the [National Health and Nutrition Examination Survey (NHANES)](https://wwwn.cdc.gov/nchs/nhanes/), a national survey run by the CDC [@nhanes]. I looked at `r n_adults` adults who answered questions about their mood and their physical activity. PHQ-9 scores range from 0 to 27, and a score of 10 or more suggests moderate depression or worse.
+To answer this, I used data from the [National Health and Nutrition Examination Survey (NHANES)](https://wwwn.cdc.gov/nchs/nhanes/), a national survey run by the CDC [@nhanes].
 
-## Most people reported few or no symptoms
+Depressive symptoms were measured with the Patient Health Questionnaire (PHQ-9), which involves nine questions about how often, over the past few weeks, a person experienced symptoms such as low energy or interest in doing things, feeling down, or trouble sleeping (Kroenke et al. 2001). Each item is scored from 0 (not at all) to 3 (nearly every day), for a total of 0 to 27. It is a useful clinical tool and a reliable and valid measure of depression severity.
+
+Physical activity (PAQ) was measured with questions based on the Global Physical Activity Questionnaire (GPAQ). Respondents reported the days and minutes of moderate to vigorous physical activity (MVPA) in a typical week, in three areas of life: work, getting from place to place on foot or by bicycle, and recreation. PAQ was asked in the home, by trained interviewers. NHANES defines "work" broadly as paid or unpaid work, household chores and yard work. So "physical activity" here is not the same as exercise. Researchers distinguish physical activity, any movement that uses energy, from exercise, activity that is planned and structured to improve fitness (Caspersen et al. 1985). This story is therefore about everyday activity, not exercise programs.
+
+## The graphs {#graphs}
 
 ```{r}
 #| label: fig-phq9
@@ -193,8 +259,6 @@ ggplot(activity_bins, aes(x = minutes, y = mean_phq9)) +
 ggsave(here("output", "figures", "fig3_activity_depression.png"))
 ```
 
-\[Describe what the graph shows in plain words.\]
-
 ```{r}
 #| label: fig-zeros
 #| fig-cap: "Percent of people scoring 0 on the PHQ-9, by weekly activity group"
@@ -215,16 +279,276 @@ People who are more active are slightly more likely to score 0 than people with 
 
 Physical activity sounds like exercise, but in NHANES it also includes physical work, like construction. "Walking or biking" only counts getting from place to place, not exercise. This may explain why depression scores go slightly back up for people with the most activity.
 
+## Important notes {#notes}
+
 ## A note on the data
 
 NHANES records answers like "refused" and "don't know" as numbers such as 7, 9, 77, 99, 7777, and 9999. I changed these to missing values; otherwise some depression scores would have been higher than the maximum of 27. I also removed `r n_extreme` people who reported more than 16 hours of activity a day, since that is not realistic.
 
 This is a snapshot in time, so it shows an association, not cause and effect. Survey weights are not used, so results describe this sample, not all U.S. adults.
 
-## \[Conclusion\]
+## Conclusion {#conclusion}
 
 \[What should the reader take away?\]
 
 All data analysis was done in R using the tidyverse [@tidyverse], haven [@haven], and here [@here] packages.
 
-## References
+```{r}
+#| label: graph-setup
+library(survey)   # install.packages("survey") once
+library(scales)
+
+# ---- Shared look for every graph ----
+navy  <- "#1f3b57"
+light <- "#9fb8cf"
+
+theme_story <- function() {
+  theme_minimal(base_size = 12) +
+    theme(
+      plot.title          = element_text(face = "bold", size = 14),
+      plot.subtitle       = element_text(colour = "grey30", margin = margin(b = 10)),
+      plot.caption        = element_text(colour = "grey45", size = 8.5, hjust = 0),
+      plot.title.position   = "plot",
+      plot.caption.position = "plot",
+      panel.grid.minor    = element_blank(),
+      panel.grid.major.x  = element_blank(),
+      axis.title          = element_text(colour = "grey30")
+    )
+}
+
+# ---- Variables used by the graphs ----
+act_levels <- c("0", "1-60", "61-150", "151-300", "301-600", "601-1200", "1200+")
+
+nhanes <- nhanes |>
+  mutate(
+    has_score = !is.na(phq9),
+    dep10     = as.numeric(phq9 >= 10),
+    minutes   = cut(mvpa_min, breaks = c(-1, 0, 60, 150, 300, 600, 1200, 6720),
+                    labels = act_levels),
+    act3      = cut(mvpa_min, breaks = c(-1, 0, 149, 6720),
+                    labels = c("No activity", "1-149 min", "150+ min"))
+  )
+
+# ---- Survey design (build on all adults, then subset) ----
+des    <- svydesign(ids = ~psu, strata = ~strata, weights = ~weight,
+                    nest = TRUE, data = nhanes)
+des_an <- subset(des, has_score & !is.na(minutes))
+
+source_note <- "Source: NHANES 2017-2018, adults 18+. Survey-weighted estimates."
+
+```
+
+```{r}
+#| label: fig-central
+#| fig-width: 9
+#| fig-height: 5.5
+#| fig-cap: "Share of U.S. adults with moderate-or-worse depressive symptoms (PHQ-9 of 10 or more) by weekly minutes of moderate-to-vigorous physical activity. Points are survey-weighted estimates; lines are 95% confidence intervals."
+
+fig1 <- svyby(~dep10, ~minutes, des_an, svymean, na.rm = TRUE) |>
+  as_tibble() |>
+  mutate(pct  = 100 * dep10,
+         low  = pmax(0, 100 * (dep10 - 1.96 * se)),
+         high = 100 * (dep10 + 1.96 * se))
+
+n_bins <- nhanes |> filter(has_score, !is.na(minutes)) |> count(minutes)
+fig1   <- left_join(fig1, n_bins, by = "minutes") |>
+  mutate(xlab = paste0(minutes, "\n(n = ", comma(n), ")"))
+
+overall <- 100 * coef(svymean(~dep10, des_an))
+
+p1 <- ggplot(fig1, aes(x = minutes, y = pct)) +
+  annotate("rect", xmin = 3.5, xmax = 7.5, ymin = -Inf, ymax = Inf,
+           fill = "#eef3f8") +
+  annotate("text", x = 5.5, y = max(fig1$high) * 1.08,
+           label = "Meets the 150-minute weekly guideline",
+           colour = "grey40", size = 3.4) +
+  geom_hline(yintercept = overall, linetype = "dashed", colour = "grey55") +
+  annotate("text", x = 0.6, y = overall,
+           label = paste0("All adults: ", round(overall, 1), "%"),
+           hjust = 0, vjust = -0.6, size = 3.2, colour = "grey40") +
+  geom_linerange(aes(ymin = low, ymax = high), colour = navy, linewidth = 1) +
+  geom_point(aes(fill = minutes == "0"), shape = 21, size = 4,
+             colour = navy, stroke = 1.2, show.legend = FALSE) +
+  scale_fill_manual(values = c(`TRUE` = navy, `FALSE` = "white")) +
+  geom_text(aes(label = paste0(round(pct, 1), "%")),
+            nudge_x = 0.32, size = 3.3, colour = "grey20") +
+  scale_x_discrete(labels = setNames(fig1$xlab, fig1$minutes)) +
+  scale_y_continuous(labels = label_percent(scale = 1),
+                     limits = c(0, NA), expand = expansion(mult = c(0, 0.15))) +
+  labs(
+    title    = "Depressive symptoms by weekly physical activity",
+    subtitle = "Share of adults scoring 10 or more on the PHQ-9 (moderate or worse symptoms)",
+    x        = "Weekly minutes of moderate-to-vigorous activity",
+    y        = "Adults with PHQ-9 of 10+",
+    caption  = paste(source_note, "Lines show 95% confidence intervals.")
+  ) +
+  theme_story()
+
+p1
+ggsave(here("output", "figures", "fig1_central.png"), p1, width = 9, height = 5.5, dpi = 300)
+```
+
+```{r}
+#| label: fig-severity
+#| fig-width: 9
+#| fig-height: 4
+#| fig-cap: "Distribution of PHQ-9 severity within each activity group, survey-weighted. Scores of 0 (no symptoms) are shown separately."
+
+sev_levels <- c("None (0)", "Minimal (1-4)", "Mild (5-9)",
+                "Moderate (10-14)", "Mod. severe / severe (15-27)")
+
+sev <- nhanes |>
+  filter(has_score, !is.na(act3)) |>
+  mutate(severity = cut(phq9, breaks = c(-1, 0, 4, 9, 14, 27), labels = sev_levels)) |>
+  count(act3, severity, wt = weight) |>
+  group_by(act3) |>
+  mutate(share = n / sum(n)) |>
+  ungroup()
+
+n_act3 <- nhanes |> filter(has_score, !is.na(act3)) |> count(act3, name = "people")
+sev    <- left_join(sev, n_act3, by = "act3") |>
+  mutate(ylab = paste0(act3, "\n(n = ", comma(people), ")"))
+
+p2 <- ggplot(sev, aes(x = share, y = fct_rev(ylab), fill = severity)) +
+  geom_col(position = position_stack(reverse = TRUE), width = 0.7, colour = "white") +
+  geom_text(aes(label = ifelse(share >= 0.04, percent(share, accuracy = 1), ""),
+                colour = severity %in% sev_levels[3:5]),
+            position = position_stack(vjust = 0.5, reverse = TRUE),
+            size = 3.3, show.legend = FALSE) +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15")) +
+  scale_fill_manual(values = c("#e8eef5", "#bdd0e3", "#7fa7c9", "#3d6a93", navy),
+                    name = NULL) +
+  scale_x_continuous(labels = percent, expand = c(0, 0)) +
+  labs(
+    title    = "How severe are symptoms in each activity group?",
+    subtitle = "PHQ-9 severity categories (Kroenke et al. 2001), with zero kept as its own group",
+    x = NULL, y = NULL,
+    caption  = source_note
+  ) +
+  guides(fill = guide_legend(nrow = 1)) +
+  theme_story() +
+  theme(legend.position = "top", legend.justification = "left",
+        panel.grid.major = element_blank(), axis.text.x = element_blank())
+
+p2
+ggsave(here("output", "figures", "fig2_severity.png"), p2, width = 9, height = 4, dpi = 300)
+```
+
+```{r}
+#| label: fig-ecdf
+#| fig-width: 8
+#| fig-height: 5
+#| fig-cap: "Cumulative distribution of PHQ-9 scores by activity group, survey-weighted. Each line shows the share of adults scoring at or below each value; higher lines mean fewer symptoms. The y-axis starts at 25% and the x-axis stops at 15 to show the differences more clearly; all lines reach 100% by a score of 27."
+
+ecdf_data <- nhanes |> filter(has_score, !is.na(act3), weight > 0)
+
+p3 <- ggplot(ecdf_data, aes(x = phq9, colour = act3, weight = weight)) +
+  annotate("rect", xmin = 9.5, xmax = 15, ymin = -Inf, ymax = Inf, fill = "#eaf1fb") +
+  annotate("text", x = 12.25, y = 0.6, label = "Moderate or worse\n(PHQ-9 of 10+)",
+           colour = "#5c86cc", size = 3.4) +
+  annotate("text", x = 0.3, y = 0.95, hjust = 0, size = 3.2, colour = "grey35",
+           label = "Starting height = % who scored 0 (no symptoms at all)") +
+  stat_ecdf(geom = "step", linewidth = 1) +
+  scale_colour_manual(values = c("No activity" = "#2148c0",   # royal blue
+                                 "1-149 min"   = "#e0559a",   # pink
+                                 "150+ min"    = "#0b2a5b"),  # navy
+                      name = NULL) +
+  scale_x_continuous(breaks = c(0, 3, 6, 9, 12, 15)) +
+  scale_y_continuous(labels = percent, breaks = c(0.25, 0.5, 0.75, 1)) +
+  coord_cartesian(xlim = c(0, 15), ylim = c(0.25, 1), expand = FALSE) +
+  labs(
+    title    = "The full distribution of depressive symptoms",
+    subtitle = "Share of adults with a PHQ-9 score at or below each value (y-axis starts at 25%)",
+    x = "PHQ-9 score", y = "Cumulative share of adults",
+  ) +
+  theme_story() +
+  theme(legend.position = c(0.8, 0.25),
+        legend.background = element_rect(fill = "white", colour = NA))
+
+p3
+ggsave(here("output", "figures", "fig3_ecdf.png"), p3, width = 8, height = 5, dpi = 300)
+```
+
+```{r}
+#| label: fig-composition
+#| fig-width: 9
+#| fig-height: 4.5
+#| fig-cap: "Share of weekly activity minutes from work (including chores), travel and leisure, by activity group. Survey-weighted."
+
+comp <- nhanes |>
+  filter(has_score, !is.na(minutes), mvpa_min > 0) |>
+  mutate(Work = vig_work + mod_work, Travel = walk_bike, Leisure = vig_rec + mod_rec) |>
+  group_by(minutes) |>
+  summarise(across(c(Work, Travel, Leisure), ~ sum(.x * weight, na.rm = TRUE))) |>
+  pivot_longer(-minutes, names_to = "domain", values_to = "mins") |>
+  group_by(minutes) |>
+  mutate(share  = mins / sum(mins),
+         domain = factor(domain, levels = c("Leisure", "Travel", "Work"))) |>
+  ungroup() |>
+  mutate(minutes = droplevels(minutes))
+
+p4 <- ggplot(comp, aes(x = minutes, y = share, fill = domain)) +
+  geom_col(width = 0.7, colour = "white") +
+  geom_text(aes(label = ifelse(share >= 0.06, percent(share, accuracy = 1), "")),
+            position = position_stack(vjust = 0.5), colour = "white", size = 3.2) +
+  scale_fill_manual(values = c(Leisure = "#8e1b4f", Travel = light, Work = navy),
+                    labels = c(Leisure = "Leisure / recreation",
+                               Travel  = "Walking or biking to get places",
+                               Work    = "Work, chores & yard work"),
+                    name = NULL) +
+  scale_y_continuous(labels = percent, expand = c(0, 0)) +
+  labs(
+    title    = "At higher activity levels, more of the activity is work",
+    subtitle = "Where each group's weekly activity minutes come from",
+    x = "Weekly minutes of moderate-to-vigorous activity", y = NULL,
+    caption  = paste(source_note, "Adults reporting any activity.")
+  ) +
+  theme_story() +
+  theme(legend.position = "top", legend.justification = "left")
+
+p4
+ggsave(here("output", "figures", "fig4_composition.png"), p4, width = 9, height = 4.5, dpi = 300)
+```
+
+```{r}
+#| label: fig-missing
+#| fig-width: 9
+#| fig-height: 4
+#| fig-cap: "Characteristics of adults with and without a PHQ-9 score (unweighted)."
+
+missing_comp <- nhanes |>
+  mutate(group = ifelse(has_score, "Has PHQ-9 score", "No PHQ-9 score")) |>
+  group_by(group) |>
+  summarise(
+    `Average age (years)`        = mean(age, na.rm = TRUE),
+    `Women (%)`                  = 100 * mean(sex == "Female", na.rm = TRUE),
+    `No physical activity (%)`   = 100 * mean(mvpa_min == 0, na.rm = TRUE),
+    `Income-to-poverty ratio`    = mean(income, na.rm = TRUE),
+    n = n()
+  ) |>
+  pivot_longer(-c(group, n), names_to = "measure", values_to = "value") |>
+  mutate(group = paste0(group, " (n = ", comma(n), ")"))
+
+p5 <- ggplot(missing_comp, aes(x = value, y = group, fill = group)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_text(aes(label = round(value, 1)), hjust = -0.2, size = 3.4) +
+  facet_wrap(~measure, scales = "free_x", nrow = 1) +
+  scale_fill_manual(values = c("#d6457f", "#f4a6c4")) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.3))) +
+  labs(
+    title    = "Who is missing from the depression data?",
+    subtitle = "Adults without a PHQ-9 score compared with adults who have one",
+    x = NULL, y = NULL,
+    caption  = "Source: NHANES 2017-2018, adults 18+. Unweighted."
+  ) +
+  theme_story() +
+  theme(axis.text.x = element_blank(), panel.grid.major = element_blank(),
+        strip.text = element_text(face = "bold", size = 9.5))
+
+p5
+ggsave(here("output", "figures", "fig5_missing.png"), p5, width = 9, height = 4, dpi = 300)
+```
+
+```{r}
+
+```
