@@ -156,7 +156,7 @@ Because this is an association, it cannot tell us whether activity lowers sympto
 
 To answer this, I used data from the [National Health and Nutrition Examination Survey (NHANES)](https://wwwn.cdc.gov/nchs/nhanes/), a national survey run by the CDC [@nhanes].
 
-Depressive symptoms were measured with the Patient Health Questionnaire (PHQ-9), which involves nine questions about how often, over the past two weeks, a person experienced symptoms such as low energy or interest in doing things, feeling down, or trouble sleeping [@kroenke2001]. Each item is scored from 0 (not at all) to 3 (nearly every day), for a total of 0 to 27. It is a useful clinical tool and a reliable and valid measure of depression severity.
+Depressive symptoms were measured with the Patient Health Questionnaire (PHQ-9), which involves nine questions about how often, over the past two weeks, a person experienced symptoms such as low energy or interest in doing things, feeling down, or trouble sleeping [@kroenke2001]. Each item is scored from 0 (not at all) to 3 (nearly every day), for a total of 0 to 27. It is widely used in research and clinical settings to measure depressive symptoms [@kroenke2001].
 
 "Moderate or worse" means a PHQ-9 score of 10 or more, covering the moderate (10–14), moderately severe (15–19) and severe (20–27) levels [@kroenke2001].
 
@@ -326,7 +326,7 @@ p_phq9
 ggsave(here("output", "figures", "fig_phq9.png"), p_phq9, width = 7, height = 4.5)
 ```
 
-@fig-phq9 illustrates that approximately a third of individuals scored 0 on the PHQ-9, meaning they answered "not at all" to every one of the nine questions. These zeros are real answers, not missing data, so they remain in the analysis. The share scoring zero was similar across activity groups. At the other end, 8.5% of adults scored 10 or more, a threshold for moderate or worse depression that signals clinically significant symptoms.
+@fig-phq9 illustrates that approximately a third of individuals scored 0 on the PHQ-9, meaning they answered "not at all" to every one of the nine questions. These zeros are real answers, not missing data, so they remain in the analysis. The share scoring zero was similar across activity groups. At the other end, 8.5% of adults scored 10 or more, a common screening cut-off for moderate or worse symptoms. It is a screening threshold, not a diagnosis.
 
 ## What does the data show? {#findings}
 
@@ -379,7 +379,7 @@ ggsave(here("output", "figures", "fig_central.png"), p_ecdf, width = 9, height =
 
 The left edge of the graph tells the first part of the story. All three lines begin at almost the same height, because in every group, roughly a third of adults reported no symptoms at all (score of zero). The difference emerges as the lines move to the right. The line for inactive adults falls behind the other two and stays there, which means inactive adults were more likely to report symptoms, including the moderate or worse symptoms marked by the shaded area.
 
-This graph shows the whole picture rather than a single summary. With roughly a third of adults scoring 0 and only a small share scoring high, an average PHQ-9 score would have flattened these groups together and hidden where they actually differ.
+This graph shows the whole picture rather than a single summary. With roughly a third of adults scoring 0 and only a small share scoring high, showing the full distribution lets readers see where the groups differ, which a single average would not show.
 
 ```{r}
 #| label: fig-intervals
@@ -426,7 +426,7 @@ p_intervals
 ggsave(here("output", "figures", "fig_intervals.png"), p_intervals, width = 9, height = 5.5, dpi = 300)
 ```
 
-@fig-intervals splits activity into seven groups and adds 95% confidence intervals. Among adults with no moderate or vigorous activity, 11.4% scored 10 or more on the PHQ-9, compared with 8.5% of all adults. The lowest shares were among people doing a little activity: 5% of those reporting 1–60 minutes a week and 5.6% of those reporting 61–150 minutes, and neither group's confidence interval overlaps the inactive group's. Above the 150-minute guideline, the pattern does not continue as shares range from 6.7% to 9%. The clearest difference is between doing nothing and doing something, not between some activity and more.
+@fig-intervals splits activity into seven groups and adds 95% confidence intervals. Among adults with no moderate or vigorous activity, 11.4% scored 10 or more on the PHQ-9, compared with 8.5% of all adults. The lowest shares were among people doing a little activity: 5% of those reporting 1–60 minutes a week and 5.6% of those reporting 61–150 minutes. Above the 150-minute guideline, the pattern does not continue as shares range from 6.7% to 9%. The clearest difference is between doing nothing and doing something, not between some activity and more.
 
 ```{r}
 #| label: fig-composition
@@ -479,13 +479,13 @@ p_composition
 ggsave(here("output", "figures", "fig_composition.png"), p_composition, width = 9, height = 5.5)
 ```
 
-In NHANES, "physical activity" includes physical work such as construction and household chores, and "walking or biking" counts only travel from place to place, not exercise. @fig-composition shows that among the most active adults, 82% of their activity minutes came from work. That may help explain why depression does not keep falling at the highest activity levels.
+In NHANES, "physical activity" includes physical work such as construction and household chores, and "walking or biking" counts only travel from place to place, not exercise. @fig-composition shows that among the most active adults, 82% of their activity minutes came from work. This is one possible reason the pattern does not continue at the highest levels.
 
 ## Conclusion {#conclusion}
 
 In a national sample of U.S. adults, those who reported no moderate or vigorous activity were the most likely to have moderate or worse depressive symptoms (11.4%, compared with 8.5% of all adults). Adults doing a little activity were the least likely, at about 5%. Beyond the 150-minute weekly guideline, more activity was not linked to fewer symptoms, and among the most active adults, most of their "activity" was work rather than exercise.
 
-These data cannot tell us which comes first. Inactivity may worsen mood, or depression may make it harder to stay active; both fit what we see. What the data does suggest is that the biggest gap lies between doing nothing and doing something, which is exactly the step depression makes hardest. That makes adherence, not just advice, the question worth studying next. Following the same people over time, and separating leisure from work activity, would be the natural next steps.
+These data cannot tell us which comes first. Inactivity may worsen mood, or depression may make it harder to stay active; both fit what we see. What the data does suggest is that the biggest gap lies between doing nothing and doing something, a step that depression may make harder. That makes adherence, not just advice, the question worth studying next. Following the same people over time, and separating leisure from work activity, would be the natural next steps.
 
 ## References {#references}
 
