@@ -26,6 +26,7 @@ execute:
 - [The data](#data)
 - [What does the data show?](#findings)
 - [Conclusion](#conclusion)
+- [References](#references)
 
 ```{r}
 #| label: setup
@@ -494,5 +495,7 @@ In NHANES, "physical activity" includes physical work such as construction and h
 In a national sample of U.S. adults, those who reported no moderate or vigorous activity were the most likely to have moderate or worse depressive symptoms (11.4%, compared with 8.5% of all adults). Adults doing a little activity were the least likely, at about 5%. Beyond the 150-minute weekly guideline, more activity was not linked to fewer symptoms, and among the most active adults, most of their "activity" was work rather than exercise.
 
 These data cannot tell us which comes first. Inactivity may worsen mood, or depression may make it harder to stay active; both fit what we see. What the data does suggest is that the biggest gap lies between doing nothing and doing something, which is exactly the step depression makes hardest. That makes adherence, not just advice, the question worth studying next. Following the same people over time, and separating leisure from work activity, would be the natural next steps.
+
+## References {#references}
 
 All data analysis was done in R using the tidyverse [@tidyverse], haven [@haven], here [@here], survey [@survey] and scales [@scales] packages.
