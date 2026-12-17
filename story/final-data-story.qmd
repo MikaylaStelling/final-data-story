@@ -2,12 +2,13 @@
 title: "Lifting the Mood: What Can a National Survey Tell Us?"
 subtitle: "Physical Activity and Depressive Symptoms Among U.S. Adults (NHANES 2017–2018)"
 author: "Mikayla Stelling"
-date: "December 12026"
+date: "December 2026"
 format:
   pdf:
     colorlinks: true
     linkcolor: blue
     urlcolor: blue
+    fig-pos: "H"
 bibliography: finalreferences.bib
 execute:
   echo: false
@@ -15,12 +16,15 @@ execute:
   message: false
 ---
 
+**Repository:** [github.com/MikaylaStelling/final-data-story](https://github.com/MikaylaStelling/final-data-story)
+---
+
 ## Table of Contents
 
 - [Why does this topic matter?](#why)
 - [The question](#question)
 - [The data](#data)
-- [Important notes](#notes)
+- [What does the data show?](#findings)
 - [Conclusion](#conclusion)
 
 ```{r}
@@ -148,9 +152,9 @@ Depression is one of the most prevalent mental health conditions worldwide, with
 
 Adherence, often defined as the "extent to which a person's behaviour coincides with medical or health advice" [@who2003], is rarely measured in this research, and it is often undermined by the very symptoms exercise aims to treat. Depressive symptoms can include low mood, anhedonia (a loss of interest or pleasure), guilt, low energy, trouble concentrating, appetite and sleep disturbances, or suicidal thoughts. These are the same symptoms captured by the Patient Health Questionnaire-9 (PHQ-9) [@kroenke2001], the measure of depressive symptoms used in this data story.
 
-Depression is one of the most common health conditions in the world. Researchers describe how common a condition is in two ways. **Prevalence** is the number of people who *have* the condition at a given point in time, whether it started last week or years ago. **Incidence** is the number of *new* cases that begin during a set period, usually one year. According to the 2021 Global Burden of Disease study, the prevalence of depression was about 332 million people worldwide, and its incidence was about 357 million new cases that year [@gbd2021]. Usually prevalence is bigger than incidence, because it includes everyone who already has the condition. Here it's the other way around. That's because many depressive episodes start and resolve within the same year.
+**Prevalence** is the number of people who have the condition at a given point in time, whether it started last week or years ago. **Incidence** is the number of new cases that begin during a set period, usually one year. According to the 2021 Global Burden of Disease study, the prevalence of depression was about 332 million people worldwide, and its incidence was about 357 million new cases that year [@gbd2021]. Prevalence is usually higher than incidence because it counts both new cases and people who already have the condition. However, depression is an exception, since many depressive episodes begin and end within the same year. 
 
-According to Statistics Canada, the lifetime prevalence of major depressive episodes rose from 11.3% to 14% between 2012 and 2022, and 36.6% of Canadians feel their mental health care needs (medication, information or counselling) are completely unmet [@statcan]. Exercise can ease depression, but advice only helps if people follow it. This story looks at what adults actually do in an ordinary week, and whether that is linked to how they feel.
+According to Statistics Canada, the lifetime prevalence of major depressive episodes rose from 11.3% to 14% between 2012 and 2022, and 36.6% of Canadians with a mood, anxiety or substance use disorder reported that their mental health care needs (medication, information or counselling) were unmet or only partially met [@statcan_needs]. 
 
 ## The question {#question}
 
@@ -164,9 +168,11 @@ Because this is an association, it cannot tell us whether activity lowers sympto
 
 To answer this, I used data from the [National Health and Nutrition Examination Survey (NHANES)](https://wwwn.cdc.gov/nchs/nhanes/), a national survey run by the CDC [@nhanes].
 
-Depressive symptoms were measured with the Patient Health Questionnaire (PHQ-9), which involves nine questions about how often, over the past few weeks, a person experienced symptoms such as low energy or interest in doing things, feeling down, or trouble sleeping (Kroenke et al. 2001). Each item is scored from 0 (not at all) to 3 (nearly every day), for a total of 0 to 27. It is a useful clinical tool and a reliable and valid measure of depression severity.
+Depressive symptoms were measured with the Patient Health Questionnaire (PHQ-9), which involves nine questions about how often, over the past two weeks, a person experienced symptoms such as low energy or interest in doing things, feeling down, or trouble sleeping [@kroenke2001]. Each item is scored from 0 (not at all) to 3 (nearly every day), for a total of 0 to 27. It is a useful clinical tool and a reliable and valid measure of depression severity.
 
-Physical activity (PAQ) was measured with questions based on the Global Physical Activity Questionnaire (GPAQ). Respondents reported the days and minutes of moderate to vigorous physical activity (MVPA) in a typical week, in three areas of life: work, getting from place to place on foot or by bicycle, and recreation. PAQ was asked in the home, by trained interviewers. NHANES defines "work" broadly as paid or unpaid work, household chores and yard work. So "physical activity" here is not the same as exercise. Researchers distinguish physical activity, any movement that uses energy, from exercise, activity that is planned and structured to improve fitness (Caspersen et al. 1985). This story is therefore about everyday activity, not exercise programs.
+"Moderate or worse" means a PHQ-9 score of 10 or more, covering the moderate (10–14), moderately severe (15–19) and severe (20–27) levels [@kroenke2001].
+
+Physical activity (PAQ) was measured with questions based on the Global Physical Activity Questionnaire (GPAQ). Respondents reported the days and minutes of moderate to vigorous physical activity (MVPA) in a typical week, in three areas of life: work, getting from place to place on foot or by bicycle, and recreation. PAQ was asked in the home, by trained interviewers. NHANES defines "work" broadly as paid or unpaid work, household chores and yard work. So "physical activity" here is not the same as exercise. Researchers distinguish physical activity, any movement that uses energy, from exercise, activity that is planned and structured to improve fitness [@caspersen1985]. This story is therefore about everyday activity, not exercise programs.
 
 ```{r}
 #| label: prep
@@ -250,9 +256,11 @@ p_flow
 ggsave(here("output", "figures", "fig1_flow.png"), p_flow, width = 7, height = 4, dpi = 300)
 ```
 
-This figure shows how the final sample of 5,013 adults was built from everyone 18 and older in the survey, and how many people were removed at each step.
+@fig-flow shows how the final sample of 5,013 adults was built from everyone 18 and older in the survey, and how many people were removed at each step.
 
-*NOTE: Percentages describe U.S. adults and use the survey's exam weights, as NHANES recommends. Counts of people, such as sample sizes and the 786 adults without a score, are unweighted.*
+**Percentages describe U.S. adults and use the survey's exam weights, as NHANES recommends. Counts of people, such as sample sizes and the 786 adults without a score, are un-weighted.**
+
+NHANES records answers like "refused" and "don't know" as numbers such as 7, 9, 77, 99, 7777 and 9999. I changed these codes to missing values, because otherwise some depression scores would have gone above the maximum of 27. I also removed 19 people who reported more than 16 hours of activity a day, every day, since that isn't realistic.
 
 ## How active are US adults?
 
@@ -260,7 +268,7 @@ This figure shows how the final sample of 5,013 adults was built from everyone 1
 #| label: fig-active
 #| echo: false
 #| fig-width: 7
-#| fig-height: 2.6
+#| fig-height: 2.8
 #| fig-cap: "Share of U.S. adults by weekly minutes of moderate-to-vigorous physical activity. Survey-weighted estimates with 95% confidence intervals. Source: NHANES 2017–2018, adults 18+."
 
 act_est <- svymean(~act3, des_an)
@@ -276,21 +284,116 @@ p_active <- ggplot(act_df, aes(x = share, y = group, fill = group)) +
   geom_col(width = 0.65, show.legend = FALSE) +
   geom_errorbarh(aes(xmin = low, xmax = high), height = 0.2, colour = "grey30") +
   geom_text(aes(x = high, label = percent(share, accuracy = 1)), hjust = -0.3, size = 3.6) +
-  scale_fill_manual(values = c("No activity" = royal, "1-149 min" = blue_light,
-                               "150+ min" = blue_mid)) +
+  scale_fill_manual(values = c("No activity" = royal,
+                               "1-149 min"   = blue_light,
+                               "150+ min"    = blue_mid)) +
   scale_x_continuous(labels = percent, expand = expansion(mult = c(0, 0.15))) +
-  labs(x = NULL, y = NULL) +
+  labs(title = "Most U.S. adults report at least 150 minutes of activity a week",
+       x = NULL, y = NULL) +
   theme_story() +
-  theme(panel.grid.major = element_blank(), axis.text.x = element_blank())
+  theme(panel.grid.major = element_blank(),
+        axis.text.x = element_blank())
 
 p_active
-ggsave(here("output", "figures", "fig_active.png"), p_active, width = 7, height = 2.6, dpi = 300)
+ggsave(here("output", "figures", "fig_active.png"), p_active, width = 7, height = 2.8, dpi = 300)
 ```
 
-This figure shows how weekly activity is spread across U.S. adults, using survey weights.
+@fig-active shows that most U.S. adults report at least 150 minutes of moderate or vigorous activity a week. That may seem high, but this measure counts work, chores and travel, not only exercise. These minutes are also self-reported, which is an important limitation to note. In earlier NHANES cycles, adults reported much more activity than activity monitors recorded [@luke2011], so the percentage meeting the guideline here is likely an overestimate.
+
+## Most people reported few or no symptoms
 
 ```{r}
-#| label: fig-central
+#| label: fig-phq9
+#| echo: false
+#| fig-width: 8
+#| fig-height: 4.5
+#| fig-cap: "Share of U.S. adults at each PHQ-9 score (survey-weighted). Scores of 0 mean no symptoms; scores of 10 or more mean moderate or worse symptoms. Source: NHANES 2017–2018, adults 18+."
+
+# Weighted share of adults at each PHQ-9 score
+phq_dist <- nhanes |>
+  filter(has_score) |>
+  count(phq9, wt = weight) |>                  # adds up the weights at each score
+  mutate(share = n / sum(n),                   # turn into a share
+         level = case_when(phq9 == 0  ~ "No symptoms (0)",
+                           phq9 >= 10 ~ "Moderate or worse (10+)",
+                           TRUE       ~ "Some symptoms (1-9)"))
+
+# Draw the bars
+ggplot(phq_dist, aes(x = phq9, y = share, fill = level)) +
+  geom_col(width = 0.85) +
+  geom_vline(xintercept = 9.5, linetype = "dashed", colour = "grey50") +   # the 10+ cut-off
+  scale_fill_manual(values = c("No symptoms (0)"          = royal,
+                               "Some symptoms (1-9)"      = blue_light,
+                               "Moderate or worse (10+)" = navy_dark),
+                    breaks = c("No symptoms (0)",
+                               "Some symptoms (1-9)",
+                               "Moderate or worse (10+)"),
+                    name = NULL) +
+  scale_x_continuous(breaks = c(0, 5, 10, 15, 20, 25)) +
+  scale_y_continuous(labels = percent) +
+  labs(title = "Most adults report few or no symptoms",
+       x = "PHQ-9 score", y = "Share of adults") +
+  theme_story() +
+  theme(legend.position = "top")
+```
+
+@fig-phq9 illustrates that approximately a third of individuals scored 0 on the PHQ-9, meaning they answered "not at all" to every one of the nine questions. These zeros are real answers, not missing data, so they remain in the analysis. The share scoring zero was similar across activity groups. At the other end, 8.5% of adults scored 10 or more, a threshold for moderate or worse depression that signals clinically significant symptoms.
+
+## What does the data show? {#findings}
+
+Because so many people score 0 and so few score high, an average score would hide most of what is going on. Instead, this story shows the full range of scores in @fig-ecdf, and compares the share of people scoring 10 or more in @fig-intervals.
+
+```{r}
+#| label: fig-ecdf
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5.5
+#| fig-cap: "Cumulative distribution of PHQ-9 scores by weekly activity, survey-weighted. Each line shows the share of U.S. adults scoring at or below each value. The y-axis starts at 25% and the x-axis stops at 15 to show the differences more clearly; all lines reach 100% by 27. Source: NHANES 2017–2018, adults 18+."
+
+ecdf_data <- nhanes |> filter(has_score, !is.na(act3), weight > 0)
+
+# Weighted % scoring 0 and % scoring 10+ in each group, for the legend
+ecdf_vals <- ecdf_data |>
+  group_by(act3) |>
+  summarise(zero = weighted.mean(phq9 == 0, weight),
+            high = weighted.mean(phq9 >= 10, weight)) |>
+  mutate(label = paste0(act3, ": ", percent(zero, accuracy = 1), " score 0, ",
+                        percent(high, accuracy = 1), " score 10+"))
+
+p_ecdf <- ggplot(ecdf_data, aes(x = phq9, colour = act3, weight = weight)) +
+  annotate("rect", xmin = 9.5, xmax = 15, ymin = -Inf, ymax = Inf, fill = blue_pale) +
+  annotate("text", x = 12.25, y = 0.6, label = "Moderate or worse\n(PHQ-9 of 10+)",
+           colour = blue_mid, size = 3.4) +
+  annotate("text", x = 0.3, y = 0.95, hjust = 0, size = 3.2, colour = "grey35",
+           label = "Where each line starts =\nshare with no symptoms") +
+  stat_ecdf(geom = "step", linewidth = 1) +
+  scale_colour_manual(values = c("No activity" = navy_dark,
+                                 "1-149 min"   = blue_light,
+                                 "150+ min"    = royal),
+                      labels = setNames(ecdf_vals$label, ecdf_vals$act3),
+                      name = NULL) +
+  scale_x_continuous(breaks = c(0, 3, 6, 9, 12, 15)) +
+  scale_y_continuous(labels = percent, breaks = c(0.25, 0.5, 0.75, 1)) +
+  coord_cartesian(xlim = c(0, 15), ylim = c(0.25, 1), expand = FALSE) +
+  labs(title = "Inactive adults report more depressive symptoms",
+       subtitle = "Share of adults scoring at or below each PHQ-9 score (higher line = fewer symptoms)",
+       x = "PHQ-9 score", y = "Cumulative share of adults") +
+  theme_story() +
+  theme(legend.position = c(0.72, 0.2),
+        legend.background = element_rect(fill = "white", colour = NA))
+
+p_ecdf
+ggsave(here("output", "figures", "fig_central.png"), p_ecdf, width = 9, height = 5.5, dpi = 300)
+```
+
+@fig-ecdf is the center of this story. Each line traces one activity group, rising from left to right as it counts the share of adults at or below each PHQ-9 score. A higher line means fewer symptoms.
+
+The left edge of the graph tells the first part of the story. All three lines begin at almost the same height, because in every group, roughly a third of adults reported no symptoms at all (score of zero). The difference emerges as the lines move to the right. The line for inactive adults falls behind the other two and stays there, which means inactive adults were more likely to report symptoms, including the moderate or worse symptoms marked by the shaded area.
+
+This graph shows the whole picture rather than a single summary. With roughly a third of adults scoring 0 and only a small share scoring high, an average PHQ-9 score would have flattened these groups together and hidden where they actually differ.
+
+```{r}
+#| label: fig-intervals
 #| echo: false
 #| fig-width: 9
 #| fig-height: 5.5
@@ -309,7 +412,7 @@ fig1   <- left_join(fig1, n_bins, by = "minutes") |>
 overall <- 100 * coef(svymean(~dep10, des_an))
 y_top   <- max(fig1$high) * 1.2
 
-p_central <- ggplot(fig1, aes(x = minutes, y = pct)) +
+p_intervals <- ggplot(fig1, aes(x = minutes, y = pct)) +
   annotate("rect", xmin = 3.5, xmax = 7.5, ymin = -Inf, ymax = Inf, fill = blue_pale) +
   annotate("text", x = 5.5, y = y_top * 0.93, label = "Meets the 150-minute weekly guideline",
            colour = "grey40", size = 3.3) +
@@ -323,48 +426,18 @@ p_central <- ggplot(fig1, aes(x = minutes, y = pct)) +
   geom_text(aes(label = paste0(round(pct, 1), "%")), nudge_x = 0.32, size = 3.3, colour = "grey20") +
   scale_x_discrete(labels = setNames(fig1$xlab, fig1$minutes)) +
   scale_y_continuous(labels = label_percent(scale = 1), limits = c(0, y_top), expand = c(0, 0)) +
-  labs(x = "Weekly minutes of moderate-to-vigorous activity",
+  labs(title = "Doing a little is linked to fewer symptoms; doing more is not",
+       subtitle = "Share of adults scoring 10+ on the PHQ-9, with 95% confidence intervals",
+       x = "Weekly minutes of moderate-to-vigorous activity",
        y = "Adults with PHQ-9 of 10+") +
   theme_story() +
   theme(panel.grid.major.x = element_blank())
 
-p_central
-ggsave(here("output", "figures", "fig_central.png"), p_central, width = 9, height = 5.5, dpi = 300)
+p_intervals
+ggsave(here("output", "figures", "fig_intervals.png"), p_intervals, width = 9, height = 5.5, dpi = 300)
 ```
 
-## 
-
-```{r}
-#| label: fig-ecdf
-#| echo: false
-#| fig-width: 8
-#| fig-height: 5
-#| fig-cap: "Cumulative distribution of PHQ-9 scores by activity group, survey-weighted. Each line shows the share of U.S. adults scoring at or below each value; higher lines mean fewer symptoms. The y-axis starts at 25% and the x-axis stops at 15 to show the differences more clearly. Source: NHANES 2017–2018, adults 18+."
-
-ecdf_data <- nhanes |> filter(has_score, !is.na(act3), weight > 0)
-
-p_ecdf <- ggplot(ecdf_data, aes(x = phq9, colour = act3, weight = weight)) +
-  annotate("rect", xmin = 9.5, xmax = 15, ymin = -Inf, ymax = Inf, fill = blue_pale) +
-  annotate("text", x = 12.25, y = 0.6, label = "Moderate or worse\n(PHQ-9 of 10+)",
-           colour = blue_mid, size = 3.4) +
-  annotate("text", x = 0.3, y = 0.95, hjust = 0, size = 3.2, colour = "grey35",
-           label = "Where each line starts =\nshare with no symptoms") +
-  stat_ecdf(geom = "step", linewidth = 1) +
-  scale_colour_manual(values = c("No activity" = royal,
-                                 "1-149 min"   = "#e0559a",
-                                 "150+ min"    = navy_dark),
-                      name = NULL) +
-  scale_x_continuous(breaks = c(0, 3, 6, 9, 12, 15)) +
-  scale_y_continuous(labels = percent, breaks = c(0.25, 0.5, 0.75, 1)) +
-  coord_cartesian(xlim = c(0, 15), ylim = c(0.25, 1), expand = FALSE) +
-  labs(x = "PHQ-9 score", y = "Cumulative share of adults") +
-  theme_story() +
-  theme(legend.position = c(0.8, 0.25),
-        legend.background = element_rect(fill = "white", colour = NA))
-
-p_ecdf
-ggsave(here("output", "figures", "fig_ecdf.png"), p_ecdf, width = 8, height = 5, dpi = 300)
-```
+@fig-intervals splits activity into seven groups and adds 95% confidence intervals. Among adults with no moderate or vigorous activity, 11.4% scored 10 or more on the PHQ-9, compared with 8.5% of all adults. The lowest shares were among people doing a little activity: 5% of those reporting 1–60 minutes a week and 5.6% of those reporting 61–150 minutes, and neither group's confidence interval overlaps the inactive group's. Above the 150-minute guideline, the pattern does not continue as shares range from 6.7% to 9%. The clearest difference is between doing nothing and doing something, not between some activity and more.
 
 ```{r}
 #| label: fig-composition
@@ -407,22 +480,14 @@ ggplot(comp, aes(x = minutes, y = share, fill = type)) +
                                Work    = "Work, chores & yard work"),
                     name = NULL) +
   scale_y_continuous(labels = percent, expand = c(0, 0)) +
-  labs(x = "Weekly minutes of moderate-to-vigorous activity", y = "Share of activity minutes") +
+  labs(title = "At the highest activity levels, most activity is work",
+       x = "Weekly minutes of moderate-to-vigorous activity",
+       y = "Share of activity minutes") +
   theme_story() +
   theme(legend.position = "top")
 ```
 
-Physical activity sounds like exercise, but in NHANES it also includes physical work, like construction. "Walking or biking" only counts getting from place to place, not exercise. This may explain why depression scores go slightly back up for people with the most activity.
-
-## Important notes {#notes}
-
-## A note on the data
-
-NHANES records answers like "refused" and "don't know" as numbers such as 7, 9, 77, 99, 7777 and 9999. I changed these codes to missing values, because otherwise some depression scores would have gone above the maximum of 27. I also removed 19 people who reported more than 16 hours of activity a day, every day, since that isn't realistic. NHANES oversamples some groups, so every percentage uses the survey's exam weights and describes U.S. adults, not just this sample.
-
-About a third of adults scored 0 on the PHQ-9. I kept these zeros because they are real answers: these people said "not at all" to every symptom. The share scoring 0 was similar across activity groups (29% of inactive adults, 28% of those with 1–149 minutes, and 34% of those with 150 minutes or more). With so many zeros, comparing average scores could be misleading, so I compare the share of people scoring 10 or higher, a common cut-off for moderate or worse depression that signals clinically significant depressive symptomatology.
-
-One finding surprised me. In NHANES, "physical activity" includes physical work such as construction and household chores, and "walking or biking" counts only travel from place to place, not exercise. Among the most active adults, 82% of their activity minutes came from work. That may help explain why depression does not keep falling at the highest activity levels.
+In NHANES, "physical activity" includes physical work such as construction and household chores, and "walking or biking" counts only travel from place to place, not exercise. @fig-composition shows that among the most active adults, 82% of their activity minutes came from work. That may help explain why depression does not keep falling at the highest activity levels.
 
 ## Conclusion {#conclusion}
 
