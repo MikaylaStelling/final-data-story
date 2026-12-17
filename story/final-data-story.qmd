@@ -16,8 +16,7 @@ execute:
   message: false
 ---
 
-**Repository:** [github.com/MikaylaStelling/final-data-story](https://github.com/MikaylaStelling/final-data-story)
----
+## **Repository:** [github.com/MikaylaStelling/final-data-story](https://github.com/MikaylaStelling/final-data-story)
 
 ## Table of Contents
 
@@ -76,7 +75,7 @@ paq_raw  <- read_xpt(here("data", "PAQ_J.xpt"))    # physical activity
 items <- c("DPQ010", "DPQ020", "DPQ030", "DPQ040", "DPQ050",
            "DPQ060", "DPQ070", "DPQ080", "DPQ090")
 
-dpq <- dpq_raw |>
+dpq <-dpq_raw |>
   # 7 = "refused" and 9 = "don't know" are not real scores -> NA
   mutate(across(all_of(items), ~ ifelse(.x > 3, NA, .x)))
 
@@ -117,19 +116,7 @@ demo <- demo_raw |>
 nhanes <- demo |>
   filter(age >= 18) |>                       # adults only
   left_join(dpq, by = "SEQN") |>
-  left_join(paq, by = "SEQN") |>
-  mutate(
-    group = case_when(mvpa_min == 0   ~ "None",
-                      mvpa_min <= 100 ~ "1-100",
-                      mvpa_min < 150  ~ "101-149",
-                      mvpa_min >= 150 ~ "150+"),
-    group = factor(group, levels = c("None", "1-100", "101-149", "150+")),
-    phq_cat = case_when(phq9 == 0  ~ "0",
-                        phq9 <= 4  ~ "1-4",
-                        phq9 <= 9  ~ "5-9",
-                        phq9 >= 10 ~ "10+"),
-    phq_cat = factor(phq_cat, levels = c("0", "1-4", "5-9", "10+"))
-  )
+  left_join(paq, by = "SEQN")                # no pipe at the end of this line
 
 # Remove impossible activity values: 6720 = 16 hours/day x 60 min x 7 days
 n_extreme <- sum(nhanes$mvpa_min > 6720, na.rm = TRUE)
@@ -209,8 +196,6 @@ dir.create(here("output", "figures"), recursive = TRUE, showWarnings = FALSE)
 w_zero  <- round(100 * coef(svymean(~zero,  des_an)), 1)   # % scoring 0
 w_dep10 <- round(100 * coef(svymean(~dep10, des_an)), 1)   # % scoring 10+
 w_noact <- round(100 * coef(svymean(~noact, des_an)), 1)   # % with no activity
-
-zero_by_group <- svyby(~zero, ~act3, des_an, svymean)       # % scoring 0 by group
 ```
 
 ```{r}
@@ -319,12 +304,12 @@ phq_dist <- nhanes |>
                            phq9 >= 10 ~ "Moderate or worse (10+)",
                            TRUE       ~ "Some symptoms (1-9)"))
 
-# Draw the bars
-ggplot(phq_dist, aes(x = phq9, y = share, fill = level)) +
+# Draw the bars and save the plot under a name
+p_phq9 <- ggplot(phq_dist, aes(x = phq9, y = share, fill = level)) +
   geom_col(width = 0.85) +
   geom_vline(xintercept = 9.5, linetype = "dashed", colour = "grey50") +   # the 10+ cut-off
-  scale_fill_manual(values = c("No symptoms (0)"          = royal,
-                               "Some symptoms (1-9)"      = blue_light,
+  scale_fill_manual(values = c("No symptoms (0)"       = royal,
+                               "Some symptoms (1-9)"   = blue_light,
                                "Moderate or worse (10+)" = navy_dark),
                     breaks = c("No symptoms (0)",
                                "Some symptoms (1-9)",
@@ -336,6 +321,9 @@ ggplot(phq_dist, aes(x = phq9, y = share, fill = level)) +
        x = "PHQ-9 score", y = "Share of adults") +
   theme_story() +
   theme(legend.position = "top")
+
+p_phq9  
+ggsave(here("output", "figures", "fig_phq9.png"), p_phq9, width = 7, height = 4.5)
 ```
 
 @fig-phq9 illustrates that approximately a third of individuals scored 0 on the PHQ-9, meaning they answered "not at all" to every one of the nine questions. These zeros are real answers, not missing data, so they remain in the analysis. The share scoring zero was similar across activity groups. At the other end, 8.5% of adults scored 10 or more, a threshold for moderate or worse depression that signals clinically significant symptoms.
@@ -461,14 +449,14 @@ comp <- nhanes |>
   mutate(type = factor(type, levels = c("Leisure", "Travel", "Work"))) |>
   group_by(minutes) |>
   mutate(share = mins / sum(mins)) |>
-  # Work a out where each label goes: the middle of its block
+  # Work out where each label goes: the middle of its block
   arrange(minutes, desc(type)) |>
   mutate(label_y = cumsum(share) - share / 2) |>
   ungroup() |>
   mutate(minutes = droplevels(minutes))
 
-# Draw stacked bars
-ggplot(comp, aes(x = minutes, y = share, fill = type)) +
+# Draw stacked bars and save the plot under a name
+p_composition <- ggplot(comp, aes(x = minutes, y = share, fill = type)) +
   geom_col(width = 0.65, colour = "white") +
   geom_text(aes(y = label_y,
                 label = ifelse(share >= 0.05, percent(share, accuracy = 1), ""),
@@ -486,6 +474,9 @@ ggplot(comp, aes(x = minutes, y = share, fill = type)) +
        y = "Share of activity minutes") +
   theme_story() +
   theme(legend.position = "top")
+
+p_composition  
+ggsave(here("output", "figures", "fig_composition.png"), p_composition, width = 9, height = 5.5)
 ```
 
 In NHANES, "physical activity" includes physical work such as construction and household chores, and "walking or biking" counts only travel from place to place, not exercise. @fig-composition shows that among the most active adults, 82% of their activity minutes came from work. That may help explain why depression does not keep falling at the highest activity levels.
