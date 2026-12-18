@@ -78,6 +78,8 @@ Since exercise has emerged as a promising option for managing depressive symptom
 
 Because this is an association, it cannot tell us whether activity lowers symptoms or whether symptoms make activity harder. As noted above, both are likely part of the same story.
 
+## The data {#data}
+
 ```{r}
 #| label: download-data
 # Downloads the NHANES 2017-2018 files from the CDC 
@@ -445,7 +447,7 @@ p_intervals
 ggsave(here("output", "figures", "fig_intervals.png"), p_intervals, width = 9, height = 5.5, dpi = 300)
 ```
 
-\@fig-intervals splits activity into seven groups and adds 95% confidence intervals. Among adults with no moderate or vigorous activity, 11.4% scored 10 or more on the PHQ-9, compared with 8.5% of all adults. The lowest shares were among people doing a little activity: 5% of those reporting 1–60 minutes a week and 5.6% of those reporting 61–150 minutes, and their confidence intervals do not overlap the inactive group's. Above the 150-minute guideline, the pattern does not continue, as shares range from 6.7% to 9%. The groups also differ in age, income and physical illness, and each can affect both activity and mood. With that caveat, the clearest difference in the data is between doing nothing and doing something, not between some activity and more. For inactive adults, the finding is encouraging, because doing a little activity is linked to fewer symptoms.
+@fig-intervals splits activity into seven groups and adds 95% confidence intervals. Among adults with no moderate or vigorous activity, 11.4% scored 10 or more on the PHQ-9, compared with 8.5% of all adults. The lowest shares were among people doing a little activity: 5% of those reporting 1–60 minutes a week and 5.6% of those reporting 61–150 minutes, and their confidence intervals do not overlap the inactive group's. Above the 150-minute guideline, the pattern does not continue, as shares range from 6.7% to 9%. The groups also differ in age, income and physical illness, and each can affect both activity and mood. With that caveat, the clearest difference in the data is between doing nothing and doing something, not between some activity and more. For inactive adults, the finding is encouraging, because doing a little activity is linked to fewer symptoms.
 
 ```{r}
 #| label: fig-composition
@@ -504,9 +506,9 @@ In NHANES, "physical activity" includes physical work such as construction and h
 
 In a national sample of U.S. adults, those who reported no moderate or vigorous activity were the most likely to have moderate or worse depressive symptoms (11.4%, compared with 8.5% of all adults). Adults doing a little activity were the least likely, at about 5%. Beyond the 150-minute weekly guideline, more activity was not linked to fewer symptoms, and among the most active adults, most of their "activity" was work rather than exercise.
 
-This data cannot tell us which comes first. Inactivity may worsen mood, or depression may make it harder to stay active; both fit what we see. What the data does suggest is that the biggest gap lies between doing nothing and doing something, a step that depression may make harder. That makes adherence, not just advice, the question worth studying next. Following the same people over time, and separating leisure from work activity, would also be possible next steps.
+This data cannot tell us which comes first. Inactivity may worsen mood, or depression may make it harder to stay active; both fit what we see. What the data does suggest is that the biggest gap lies between doing nothing and doing something, a step that depression may make harder. That makes adherence, not just advice, the question worth studying next. 
 
-Another approach worth testing is open goals, which are non-specific, exploratory goals that remove the fixed target and instead invite people to see how much exercise they can do [@swann2025open]. They are posited to lower pressure, promote enjoyment, and reduce cognitive demands relative to standard goals, which emphasize specificity and heightened challenge [@hawkins2026open]. To date, all research on open goals has been conducted using aerobic exercise, and its capacity to support resistance training adherence is unknown [@hawkins2026open]. This data cannot settle that question, but it does point to a useful starting point: even a little activity is linked to fewer symptoms.
+An approach worth testing is open goals, which are non-specific, exploratory goals that remove the fixed target and instead invite people to see how much exercise they can do [@swann2025open]. They are posited to lower pressure, promote enjoyment, and reduce cognitive demands relative to standard goals, which emphasize specificity and heightened challenge [@hawkins2026open]. This data cannot answer whether open goals would promote adherence more than standard goals, but it does point to a useful starting point: even a little activity is linked to fewer symptoms.
 
 ## References {#references}
 
