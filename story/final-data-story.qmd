@@ -31,15 +31,20 @@ execute:
 #| label: setup
 #| echo: true
 
-library(tidyverse)  # cleaning and graphs
-library(haven)      # reading NHANES files
-library(here)       # file paths
-library(survey)     # survey weights
-library(scales)     # percent labels
+library(tidyverse)  
+library(haven)      
+library(here)       
+library(survey)     
+library(scales)    
+```
+
+```{r}
+#| label: style
+#| echo: false
 
 here::i_am("story/final-data-story.qmd")
 
-# Colours 
+# Colours
 navy_dark  <- "#0b2a5b"
 royal      <- "#2148c0"
 blue_mid   <- "#5c86cc"
@@ -47,6 +52,7 @@ blue_sky   <- "#7fa8e0"
 blue_light <- "#b9cff0"
 blue_pale  <- "#eaf1fb"
 
+# Plot style used for every figure
 theme_story <- function() {
   theme_minimal(base_size = 12) +
     theme(plot.title = element_text(face = "bold"),
@@ -136,7 +142,7 @@ stopifnot(!any(duplicated(nhanes$SEQN)))                                    # 4.
 
 ## Why does this topic matter? {#why}
 
-Depression is one of the most prevalent mental health conditions worldwide, with potentially significant effects on daily functioning and well-being. Previous research indicates that exercise, and resistance training in particular, can effectively reduce depressive symptoms [@exercise_depression]. However, the message of "just exercise" is overstated, as it neglects whether individuals with depression can maintain a program long enough to benefit. Thus, an important consideration is how adherence to exercise can be supported among individuals with elevated depressive symptoms.
+Depression is one of the most prevalent mental health conditions worldwide, with potentially serious effects on daily functioning and well-being. Previous research indicates that exercise, and resistance training in particular, can effectively reduce depressive symptoms [@exercise_depression]. However, the message of "just exercise" is overstated, as it neglects whether individuals with depression can maintain a program long enough to benefit. Thus, an important consideration is how adherence to exercise can be supported among individuals with elevated depressive symptoms.
 
 Adherence, often defined as the "extent to which a person's behaviour coincides with medical or health advice" [@who2003], is rarely measured in this research, and it is often undermined by the very symptoms exercise aims to treat. Depressive symptoms can include low mood, anhedonia (a loss of interest or pleasure), guilt, low energy, trouble concentrating, appetite and sleep disturbances, or suicidal thoughts. These are the same symptoms captured by the Patient Health Questionnaire-9 (PHQ-9) [@kroenke2001], the measure of depressive symptoms used in this data story.
 
@@ -246,6 +252,25 @@ ggsave(here("output", "figures", "fig1_flow.png"), p_flow, width = 7, height = 4
 
 **Percentages describe U.S. adults and use the survey's exam weights, as NHANES recommends. Counts of people, such as sample sizes and the 786 adults without a score, are un-weighted.**
 
+```{r}
+#| label: tbl-missing
+#| echo: false
+#| tbl-cap: "Survey-weighted characteristics of adults with and without a PHQ-9 score (NHANES 2017–2018, adults 18+)."
+
+missing_tbl <- nhanes |>
+  group_by(has_score) |>
+  summarise(`Mean age` = weighted.mean(age, weight),
+            `% women` = 100 * weighted.mean(sex == "Female", weight),
+            `Mean income ratio` = weighted.mean(income, weight, na.rm = TRUE),
+            `% inactive` = 100 * weighted.mean(mvpa_min == 0, weight, na.rm = TRUE)) |>
+  mutate(group = if_else(has_score, "Has PHQ-9 score", "No PHQ-9 score")) |>
+  select(group, everything(), -has_score)
+
+knitr::kable(missing_tbl, digits = 1)
+```
+
+The 786 adults without a PHQ-9 score are not a random group. Compared with adults who have a score, they were more often women (57% vs. 51%), had lower incomes (an average income-to-poverty ratio of 2.7 vs. 3.1), and were more often inactive (31% vs. 21%). Their average age was about the same. If people with more symptoms were also less likely to complete the depression questions, this story may understate depression, especially among inactive adults.
+
 NHANES records answers like "refused" and "don't know" as numbers such as 7, 9, 77, 99, 7777 and 9999. I changed these codes to missing values, because otherwise some depression scores would have gone above the maximum of 27. I also removed 19 people who reported more than 16 hours of activity a day, every day, since that isn't realistic.
 
 ## How active are US adults?
@@ -317,7 +342,7 @@ p_phq9 <- ggplot(phq_dist, aes(x = phq9, y = share, fill = level)) +
                     name = NULL) +
   scale_x_continuous(breaks = c(0, 5, 10, 15, 20, 25)) +
   scale_y_continuous(labels = percent) +
-  labs(title = "Most adults report few or no symptoms",
+  labs(title = "Most people reported few or no symptoms",
        x = "PHQ-9 score", y = "Share of adults") +
   theme_story() +
   theme(legend.position = "top")
@@ -426,7 +451,7 @@ p_intervals
 ggsave(here("output", "figures", "fig_intervals.png"), p_intervals, width = 9, height = 5.5, dpi = 300)
 ```
 
-@fig-intervals splits activity into seven groups and adds 95% confidence intervals. Among adults with no moderate or vigorous activity, 11.4% scored 10 or more on the PHQ-9, compared with 8.5% of all adults. The lowest shares were among people doing a little activity: 5% of those reporting 1–60 minutes a week and 5.6% of those reporting 61–150 minutes. Above the 150-minute guideline, the pattern does not continue as shares range from 6.7% to 9%. The clearest difference is between doing nothing and doing something, not between some activity and more.
+@fig-intervals splits activity into seven groups and adds 95% confidence intervals. Among adults with no moderate or vigorous activity, 11.4% scored 10 or more on the PHQ-9, compared with 8.5% of all adults. The lowest shares were among people doing a little activity: 5% of those reporting 1–60 minutes a week and 5.6% of those reporting 61–150 minutes. Above the 150-minute guideline, the pattern does not continue as shares range from 6.7% to 9%. The clearest difference is between doing nothing and doing something, not between some activity and more. It's important to highlight that these comparisons do not account for age, income or physical illness, which can affect both activity and mood.
 
 ```{r}
 #| label: fig-composition
