@@ -269,7 +269,7 @@ missing_tbl <- nhanes |>
 knitr::kable(missing_tbl, digits = 1)
 ```
 
-The 786 adults without a PHQ-9 score are not a random group. Compared with adults who have a score, they were more often women (57% vs. 51%), had lower incomes (an average income-to-poverty ratio of 2.7 vs. 3.1), and were more often inactive (31% vs. 21%). Their average age was about the same. If people with more symptoms were also less likely to complete the depression questions, this story may understate depression, especially among inactive adults. NHANES samples only the civilian, non-institutionalized population, excluding active-duty military personnel and individuals in prisons, nursing homes, or long-term care facilities \[\@nhanes\].
+The 786 adults without a PHQ-9 score are not a random group. Compared with adults who have a score, they were more often women (57% vs. 51%), had lower incomes (an average income-to-poverty ratio of 2.7 vs. 3.1), and were more often inactive (31% vs. 21%). Their average age was about the same. If people with more symptoms were also less likely to complete the depression questions, this story may understate depression, especially among inactive adults. NHANES samples only the civilian, non-institutionalized population, excluding active-duty military personnel and individuals in prisons, nursing homes, or long-term care facilities [@nhanes].
 
 ## How active are US adults?
 
@@ -508,9 +508,9 @@ In NHANES, "physical activity" includes physical work such as construction and h
 
 In a national sample of U.S. adults, those who reported no moderate or vigorous activity were the most likely to have moderate or worse depressive symptoms (11.4%, compared with 8.5% of all adults). Adults doing a little activity were the least likely, at about 5%. Beyond the 150-minute weekly guideline, more activity was not linked to fewer symptoms, and among the most active adults, most of their "activity" was work rather than exercise.
 
-Because these data cannot show which comes first, both explanations fit what we see: inactivity may worsen mood, or depression may make it harder to stay active. What the data do suggest is that the biggest gap lies between doing nothing and doing something. That step may be the hardest for people with depression, which makes adherence, not just advice, the question worth studying next.
+Because this data cannot show which comes first, both explanations fit what we see: inactivity may worsen mood, or depression may make it harder to stay active. What the data does suggest is that the biggest gap lies between doing nothing and doing something. That step may be the hardest for people with depression, which makes adherence, not just advice, the question worth studying next.
 
-One approach worth testing is open goals, which are non-specific and exploratory, removing the fixed target and inviting people to see how much exercise they can do [@swann2025open]. They are posited to lower pressure, promote enjoyment, and reduce cognitive demands relative to standard goals, which emphasize specificity and heightened challenge [@hawkins2026open]. This data cannot answer whether open goals would promote adherence more than standard goals, but it does point to a useful starting point: even a little activity is linked to fewer symptoms.
+One approach worth researching is open goals, which are non-specific and exploratory, removing the fixed target and inviting people to see how much exercise they can do [@swann2025open]. They are posited to lower pressure, promote enjoyment, and reduce cognitive demands relative to standard goals, which emphasize specificity and heightened challenge [@hawkins2026open]. This data cannot answer whether open goals would promote adherence more than standard goals, but it does point to a useful starting point: even a little activity is linked to fewer symptoms.
 
 ## References {#references}
 
