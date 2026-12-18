@@ -42,7 +42,7 @@ Rendering downloads the three NHANES files into `data/` (if they aren't already 
 
 ## How the variables were made
 
-- **Depression score (`phq9`):** the sum of nine PHQ-9 items, each scored 0–3, giving 0–27. The PHQ-9 was developed by Kroenke, Spitzer and Williams, not by me.
+- **Depression score (`phq9`):** the sum of nine PHQ-9 items, each scored 0–3, giving 0–27.
 
 - **Activity minutes (`mvpa_min`):** for each of five kinds of activity (vigorous work, moderate work, walking or biking, vigorous recreation, moderate recreation), days × minutes per day, added together.
 
@@ -60,7 +60,7 @@ Rendering downloads the three NHANES files into `data/` (if they aren't already 
 
 ## Weighting
 
-Percentages and averages use the NHANES exam weights (`WTMEC2YR`), with primary sampling units (`SDMVPSU`) and strata (`SDMVSTRA`), through the `survey` package. Counts of people are unweighted.
+Percentages and averages use the NHANES exam weights (`WTMEC2YR`), with primary sampling units (`SDMVPSU`) and strata (`SDMVSTRA`), through the `survey` package. Counts of people are un-weighted.
 
 ## Checks
 
