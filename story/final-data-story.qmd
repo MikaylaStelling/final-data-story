@@ -27,6 +27,8 @@ execute:
 - [Conclusion](#conclusion)
 - [References](#references)
 
+The code below loads the five R packages used in this story.
+
 ```{r}
 #| label: setup
 #| echo: true
@@ -60,9 +62,25 @@ theme_story <- function() {
 }
 ```
 
+## Why does this topic matter? {#why}
+
+Depression is one of the most common mental health conditions worldwide, with potentially serious effects on daily functioning and well-being. Previous research has linked exercise, and resistance training in particular, to fewer depressive symptoms [@exercise_depression]. However, the message of "just exercise" is overstated, as it neglects whether individuals with depression can maintain a program long enough to benefit. Thus, an important consideration is how adherence to exercise can be supported among individuals with elevated depressive symptoms.
+
+Adherence, often defined as the "extent to which a person's behaviour coincides with medical or health advice" [@who2003], is rarely measured in this research, and it is often undermined by the very symptoms exercise aims to treat. Depressive symptoms can include low mood, anhedonia (a loss of interest or pleasure), guilt, low energy, trouble concentrating, appetite and sleep disturbances, or suicidal thoughts. These are the same symptoms captured by the Patient Health Questionnaire-9 (PHQ-9) [@kroenke2001], the measure of depressive symptoms used in this data story.
+
+Prevalence is the number of people who have the condition at a given point in time, whether it started last week or years ago. Incidence is the number of new cases that begin during a set period, usually one year. According to the 2021 Global Burden of Disease study, the prevalence of depression was about 332 million people worldwide, and its incidence was about 357 million new cases that year [@gbd2021]. This story cannot measure adherence. NHANES asks people how many minutes they were active in a typical week, and asks about their depressive symptoms, at a single point in time [@nhanes]. What it can show is whether activity and depressive symptoms go together across U.S. adults.
+
+## The question {#question}
+
+Since exercise has emerged as a promising option for managing depressive symptoms, it's critical to address the ways in which we support individuals to stick with it. Before we can ask how to help people stick with it, though, we need to understand how much activity people are actually doing, and whether that lines up with how they feel. Weekly moderate-to-vigorous physical activity (MVPA) captures what people actually manage to do in everyday life, not just what they were advised to do. This data story therefore asks:
+
+**Among U.S. adults, is more weekly MVPA associated with lower depressive symptoms (PHQ-9 score)?**
+
+Because this is an association, it cannot tell us whether activity lowers symptoms or whether symptoms make activity harder. As noted above, both are likely part of the same story.
+
 ```{r}
 #| label: download-data
-# Downloads the NHANES 2017-2018 files from the CDC (skips if already downloaded)
+# Downloads the NHANES 2017-2018 files from the CDC 
 dir.create(here("data"), showWarnings = FALSE)
 url <- "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/"
 
@@ -139,28 +157,6 @@ said_no <- filter(paq_raw, PAQ605 == 2, PAQ620 == 2, PAQ635 == 2,
 stopifnot(all(paq$mvpa_min[paq$SEQN %in% said_no$SEQN] == 0))              # 3. "no" = 0 minutes
 stopifnot(!any(duplicated(nhanes$SEQN)))                                    # 4. no duplicates
 ```
-
-## Why does this topic matter? {#why}
-
-Depression is one of the most prevalent mental health conditions worldwide, with potentially serious effects on daily functioning and well-being. Previous research indicates that exercise, and resistance training in particular, can effectively reduce depressive symptoms [@exercise_depression]. However, the message of "just exercise" is overstated, as it neglects whether individuals with depression can maintain a program long enough to benefit. Thus, an important consideration is how adherence to exercise can be supported among individuals with elevated depressive symptoms.
-
-Adherence, often defined as the "extent to which a person's behaviour coincides with medical or health advice" [@who2003], is rarely measured in this research, and it is often undermined by the very symptoms exercise aims to treat. Depressive symptoms can include low mood, anhedonia (a loss of interest or pleasure), guilt, low energy, trouble concentrating, appetite and sleep disturbances, or suicidal thoughts. These are the same symptoms captured by the Patient Health Questionnaire-9 (PHQ-9) [@kroenke2001], the measure of depressive symptoms used in this data story.
-
-**Prevalence** is the number of people who have the condition at a given point in time, whether it started last week or years ago. **Incidence** is the number of new cases that begin during a set period, usually one year. According to the 2021 Global Burden of Disease study, the prevalence of depression was about 332 million people worldwide, and its incidence was about 357 million new cases that year [@gbd2021]. Prevalence is usually higher than incidence because it counts both new cases and people who already have the condition. However, depression is an exception, since many depressive episodes begin and end within the same year. 
-
-According to Statistics Canada, the lifetime prevalence of major depressive episodes rose from 11.3% to 14% between 2012 and 2022, and 36.6% of Canadians with a mood, anxiety or substance use disorder reported that their mental health care needs (medication, information or counselling) were unmet or only partially met [@statcan_needs]. 
-
-## The question {#question}
-
-Since exercise has emerged as a promising option for managing depressive symptoms, it's critical to address the ways in which we support individuals to stick with it. Before we can ask how to help people stick with it, though, we need to understand how much activity people are actually doing, and whether that lines up with how they feel. Weekly moderate-to-vigorous physical activity (MVPA) captures what people actually manage to do in everyday life, not just what they were advised to do. This data story therefore asks:
-
-**Among U.S. adults, is more weekly MVPA associated with lower depressive symptoms (PHQ-9 score)?**
-
-Because this is an association, it cannot tell us whether activity lowers symptoms or whether symptoms make activity harder. As noted above, both are likely part of the same story.
-
-## The data {#data}
-
-To answer this, I used data from the [National Health and Nutrition Examination Survey (NHANES)](https://wwwn.cdc.gov/nchs/nhanes/), a national survey run by the CDC [@nhanes].
 
 Depressive symptoms were measured with the Patient Health Questionnaire (PHQ-9), which involves nine questions about how often, over the past two weeks, a person experienced symptoms such as low energy or interest in doing things, feeling down, or trouble sleeping [@kroenke2001]. Each item is scored from 0 (not at all) to 3 (nearly every day), for a total of 0 to 27. It is widely used in research and clinical settings to measure depressive symptoms [@kroenke2001].
 
@@ -250,6 +246,8 @@ ggsave(here("output", "figures", "fig1_flow.png"), p_flow, width = 7, height = 4
 
 @fig-flow shows how the final sample of 5,013 adults was built from everyone 18 and older in the survey, and how many people were removed at each step.
 
+NHANES records answers like "refused" and "don't know" as numbers such as 7, 9, 77, 99, 7777 and 9999. I changed these codes to missing values, because otherwise some depression scores would have gone above the maximum of 27. I also removed 19 people who reported more than 16 hours of activity a day, every day, since that isn't realistic.
+
 **Percentages describe U.S. adults and use the survey's exam weights, as NHANES recommends. Counts of people, such as sample sizes and the 786 adults without a score, are un-weighted.**
 
 ```{r}
@@ -269,9 +267,7 @@ missing_tbl <- nhanes |>
 knitr::kable(missing_tbl, digits = 1)
 ```
 
-The 786 adults without a PHQ-9 score are not a random group. Compared with adults who have a score, they were more often women (57% vs. 51%), had lower incomes (an average income-to-poverty ratio of 2.7 vs. 3.1), and were more often inactive (31% vs. 21%). Their average age was about the same. If people with more symptoms were also less likely to complete the depression questions, this story may understate depression, especially among inactive adults.
-
-NHANES records answers like "refused" and "don't know" as numbers such as 7, 9, 77, 99, 7777 and 9999. I changed these codes to missing values, because otherwise some depression scores would have gone above the maximum of 27. I also removed 19 people who reported more than 16 hours of activity a day, every day, since that isn't realistic.
+The 786 adults without a PHQ-9 score are not a random group. Compared with adults who have a score, they were more often women (57% vs. 51%), had lower incomes (an average income-to-poverty ratio of 2.7 vs. 3.1), and were more often inactive (31% vs. 21%). Their average age was about the same. If people with more symptoms were also less likely to complete the depression questions, this story may understate depression, especially among inactive adults. The survey also leaves out people living in institutions, such as prisons and nursing homes, so the results describe adults who live in households.
 
 ## How active are US adults?
 
@@ -309,9 +305,7 @@ p_active
 ggsave(here("output", "figures", "fig_active.png"), p_active, width = 7, height = 2.8, dpi = 300)
 ```
 
-@fig-active shows that most U.S. adults report at least 150 minutes of moderate or vigorous activity a week. That may seem high, but this measure counts work, chores and travel, not only exercise. These minutes are also self-reported, which is an important limitation to note. In earlier NHANES cycles, adults reported much more activity than activity monitors recorded [@luke2011], so the percentage meeting the guideline here is likely an overestimate.
-
-## Most people reported few or no symptoms
+@fig-active shows that most U.S. adults report at least 150 minutes of moderate or vigorous activity a week. That may seem high, but this measure counts work, chores and travel, not only exercise. These minutes are also self-reported, which is an important limitation to note. In earlier NHANES cycles, adults reported much more activity than activity monitors recorded [@luke2011], so the percentage meeting the guideline is likely an overestimate.
 
 ```{r}
 #| label: fig-phq9
@@ -451,7 +445,7 @@ p_intervals
 ggsave(here("output", "figures", "fig_intervals.png"), p_intervals, width = 9, height = 5.5, dpi = 300)
 ```
 
-@fig-intervals splits activity into seven groups and adds 95% confidence intervals. Among adults with no moderate or vigorous activity, 11.4% scored 10 or more on the PHQ-9, compared with 8.5% of all adults. The lowest shares were among people doing a little activity: 5% of those reporting 1–60 minutes a week and 5.6% of those reporting 61–150 minutes. Above the 150-minute guideline, the pattern does not continue as shares range from 6.7% to 9%. The clearest difference is between doing nothing and doing something, not between some activity and more. It's important to highlight that these comparisons do not account for age, income or physical illness, which can affect both activity and mood.
+\@fig-intervals splits activity into seven groups and adds 95% confidence intervals. Among adults with no moderate or vigorous activity, 11.4% scored 10 or more on the PHQ-9, compared with 8.5% of all adults. The lowest shares were among people doing a little activity: 5% of those reporting 1–60 minutes a week and 5.6% of those reporting 61–150 minutes, and their confidence intervals do not overlap the inactive group's. Above the 150-minute guideline, the pattern does not continue, as shares range from 6.7% to 9%. The groups also differ in age, income and physical illness, and each can affect both activity and mood. With that caveat, the clearest difference in the data is between doing nothing and doing something, not between some activity and more. For inactive adults, the finding is encouraging, because doing a little activity is linked to fewer symptoms.
 
 ```{r}
 #| label: fig-composition
@@ -510,7 +504,9 @@ In NHANES, "physical activity" includes physical work such as construction and h
 
 In a national sample of U.S. adults, those who reported no moderate or vigorous activity were the most likely to have moderate or worse depressive symptoms (11.4%, compared with 8.5% of all adults). Adults doing a little activity were the least likely, at about 5%. Beyond the 150-minute weekly guideline, more activity was not linked to fewer symptoms, and among the most active adults, most of their "activity" was work rather than exercise.
 
-These data cannot tell us which comes first. Inactivity may worsen mood, or depression may make it harder to stay active; both fit what we see. What the data does suggest is that the biggest gap lies between doing nothing and doing something, a step that depression may make harder. That makes adherence, not just advice, the question worth studying next. Following the same people over time, and separating leisure from work activity, would be the natural next steps.
+This data cannot tell us which comes first. Inactivity may worsen mood, or depression may make it harder to stay active; both fit what we see. What the data does suggest is that the biggest gap lies between doing nothing and doing something, a step that depression may make harder. That makes adherence, not just advice, the question worth studying next. Following the same people over time, and separating leisure from work activity, would also be possible next steps.
+
+Another approach worth testing is open goals, which are non-specific, exploratory goals that remove the fixed target and instead invite people to see how much exercise they can do [@swann2025open]. They are posited to lower pressure, promote enjoyment, and reduce cognitive demands relative to standard goals, which emphasize specificity and heightened challenge [@hawkins2026open]. To date, all research on open goals has been conducted using aerobic exercise, and its capacity to support resistance training adherence is unknown [@hawkins2026open]. This data cannot settle that question, but it does point to a useful starting point: even a little activity is linked to fewer symptoms.
 
 ## References {#references}
 
